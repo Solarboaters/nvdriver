@@ -27,3 +27,9 @@ kernel being built and skips missing entries. Existing modules and unrelated
 entries are retained. With mkinitcpio `-c` or a preset that disables drop-ins,
 remove stale NVIDIA names from the custom configuration. The package leaves
 GPU binding and CUDA userspace setup to the administrator.
+
+The drop-in can be tested without building an initramfs or loading modules:
+
+```sh
+python3 packaging/arch/test_mkinitcpio.py
+```
