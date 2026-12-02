@@ -34,6 +34,7 @@ for t in device_software software_manager timeout_runtime pf_software dma_bridge
 optional_step test_native_compute sh tools/test_native_compute.sh
 step test_kernel_module_gate python3 tests/kernel-module-gate/test_gate_cases.py
 step test_kernel_archive python3 tests/kernel-module-gate/test_kernel_archive.py
+step test_vfio_holder_scan python3 tests/test_vfio_holder_scan.py
 for t in gpu_firmware_owner lsf_image_owner; do step test_$t bash tools/test_$t.sh; done
 step modules make modules
 step audit make -C src/nvidia audit-codegen

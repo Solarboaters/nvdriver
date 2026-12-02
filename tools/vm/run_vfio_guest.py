@@ -73,23 +73,29 @@ def validate_iommu_group(bdf: str, members: Sequence[str]) -> List[str]:
 def find_nvidia_dev_holders(proc_root: Path = Path("/proc")) -> List[Tuple[int, str, str]]:
     """Returns `[(pid, comm, target_path), ...]` for processes holding `/dev/nvidia*` open."""
     holders: List[Tuple[int, str, str]] = []
-    if not proc_root.exists():
-        return holders
-    for entry in proc_root.iterdir():
+    try:
+        entries = list(proc_root.iterdir())
+    except OSError as exc:
+        raise RuntimeError(f"Cannot inspect {proc_root}; NVIDIA device usage is unknown: {exc}") from exc
+    for entry in entries:
         if not entry.name.isdigit():
             continue
         pid = int(entry.name)
         fd_dir = entry / "fd"
         try:
             fds = list(fd_dir.iterdir())
-        except OSError:
-            continue
+        except (FileNotFoundError, ProcessLookupError):
+            continue  # process exited during the scan
+        except OSError as exc:
+            raise RuntimeError(f"Cannot inspect {fd_dir}; NVIDIA device usage is unknown: {exc}") from exc
         comm = ""
         for fd in fds:
             try:
                 target = os.readlink(fd)
-            except OSError:
-                continue
+            except (FileNotFoundError, ProcessLookupError):
+                continue  # descriptor closed or process exited during the scan
+            except OSError as exc:
+                raise RuntimeError(f"Cannot inspect {fd}; NVIDIA device usage is unknown: {exc}") from exc
             if target.startswith("/dev/nvidia"):
                 if not comm:
                     try:
