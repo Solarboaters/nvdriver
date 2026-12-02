@@ -459,12 +459,16 @@ def main(argv: Sequence[str]) -> int:
     param_path = SYSFS_PARAM_BY_ARCH[args.arch]
     baseline_ndiv = read_sysfs_ndiv(param_path) if not args.no_sysfs else None
 
+    restore_error: Optional[str] = None
+
     def _restore() -> None:
-        if not args.no_sysfs and baseline_ndiv is not None and param_path.exists():
+        nonlocal restore_error
+        if not args.no_sysfs and baseline_ndiv is not None:
             try:
                 write_sysfs_ndiv(param_path, baseline_ndiv)
-            except OSError:
-                pass
+            except OSError as exc:
+                restore_error = f"failed to restore baseline NDIV {baseline_ndiv}: {exc}"
+                print(f"ERROR: {restore_error}", file=sys.stderr)
 
     def _on_signal(signum: int, _frame: object) -> None:
         _restore()
@@ -505,14 +509,15 @@ def main(argv: Sequence[str]) -> int:
         "arch": args.arch,
         "gpu": args.gpu,
         "baseline_ndiv": baseline_ndiv,
-        "recommended_ndiv": best,
+        "recommended_ndiv": best if restore_error is None else None,
+        "restore_error": restore_error,
         "history": [asdict(h) for h in history],
     }
     text = json.dumps(report, indent=2)
     if args.json_out:
         args.json_out.write_text(text + "\n")
     print(text)
-    return 0 if best is not None else 1
+    return 0 if best is not None and restore_error is None else 1
 
 
 if __name__ == "__main__":
