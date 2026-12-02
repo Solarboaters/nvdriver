@@ -111,6 +111,48 @@ class TestSymbolConformance(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertFalse(report["checks"]["all_stock_modeset_drm_modversions_crcs_match"])
 
+    def _extended_versions_fixture(self, directory: Path, sections: tuple[str, ...]) -> Path:
+        obj = directory / "extended.ko"
+        assembly = '.text\n.globl dummy\ndummy: ret\n'
+        for section in sections:
+            assembly += f'.section {section},"a"\n'
+            assembly += '.asciz "test_symbol"\n' if section.endswith("names") else '.long 0x12345678\n'
+        subprocess.run(["as", "-o", str(obj)], input=assembly, text=True, check=True)
+        return obj
+
+    def test_extended_modversions_are_read_or_rejected_never_disabled(self) -> None:
+        # Older kmod cannot decode the extended format. A decoding failure must
+        # not be mistaken for CONFIG_MODVERSIONS=n; newer kmod may read the CRC.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            obj = self._extended_versions_fixture(
+                Path(tmpdir), ("__version_ext_names", "__version_ext_crcs"))
+            probe = subprocess.run([uvm_check.find_tool("modprobe"), "--dump-modversions", str(obj)],
+                                   capture_output=True, text=True)
+            for checker in (uvm_check, ms_check):
+                with self.subTest(checker=checker.__name__):
+                    if probe.returncode:
+                        with self.assertRaises(subprocess.CalledProcessError):
+                            checker.parse_modversions(obj)
+                    else:
+                        self.assertEqual(checker.parse_modversions(obj), {"test_symbol": "0x12345678"})
+
+    def test_extended_sections_prevent_skipping_a_failed_dump(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            directory = Path(tmpdir)
+            failing_tool = directory / "modprobe"
+            failing_tool.write_text(f"#!{sys.executable}\nimport sys\nsys.exit(1)\n")
+            failing_tool.chmod(0o755)
+            for sections in (("__version_ext_names",), ("__version_ext_crcs",),
+                             ("__version_ext_names", "__version_ext_crcs")):
+                obj = self._extended_versions_fixture(directory, sections)
+                for checker in (uvm_check, ms_check):
+                    with self.subTest(checker=checker.__name__, sections=sections):
+                        # Only replace the CRC dumper. Section discovery uses
+                        # real readelf on a real ELF, including incomplete pairs.
+                        with mock.patch.object(checker, "find_tool", return_value=str(failing_tool)):
+                            with self.assertRaises(subprocess.CalledProcessError):
+                                checker.parse_modversions(obj)
+
     def test_parse_modversions_returns_none_when_versions_section_absent(self) -> None:
         with tempfile.TemporaryDirectory(prefix="nvrs-modver-test-") as tmpdir:
             src = Path(tmpdir) / "empty.s"

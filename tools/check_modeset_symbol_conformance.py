@@ -77,13 +77,13 @@ def parse_elf_symbols(path: Path) -> tuple[set[str], set[str]]:
 
 def has_modversions_section(ko_path: Path) -> bool:
     for line in run("readelf", "-SW", str(ko_path)).splitlines():
-        if "__versions" in line.split():
+        if {"__versions", "__version_ext_names", "__version_ext_crcs"} & set(line.split()):
             return True
     return False
 
 
 def parse_modversions(path: Path) -> dict[str, str] | None:
-    """Return symbol -> CRC mapping from __versions, or None if CONFIG_MODVERSIONS is off."""
+    """Return symbol -> CRC mapping, or None only when no modversion sections exist."""
     out: dict[str, str] = {}
     with uncompressed_ko(path) as ko:
         proc = subprocess.run(
