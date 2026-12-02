@@ -26,14 +26,14 @@ python3() {
         *) return 0 ;;
     esac
 }
-sudo() { return 0; }
+sudo() { echo live >> "$CALL_LOG"; return 0; }
 modinfo() { return 0; }
 sha256sum() { return 0; }
 """
 
 
 class GuestStepTests(unittest.TestCase):
-    def simulate(self, failed_step):
+    def simulate(self, failed_step="", args=(), skip_live="0"):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         root = Path(work.name)
@@ -42,10 +42,11 @@ class GuestStepTests(unittest.TestCase):
         shutil.copyfile(SCRIPT, script)
         functions = root / "simulated_commands.sh"
         functions.write_text(STUBS, encoding="utf-8")
-        env = dict(os.environ, BASH_ENV="", FAILED_STEP=failed_step)
+        env = dict(os.environ, BASH_ENV="", FAILED_STEP=failed_step,
+                   NV_RS_SKIP_LIVE=skip_live, CALL_LOG=str(root / "calls"))
         run = subprocess.run(
-            ["/bin/bash", "-c", 'source "$1" && declare -F sudo sh python3 >/dev/null && source "$0"',
-             str(script), str(functions)],
+            ["/bin/bash", "-c", 'source "$1" && declare -F sudo sh python3 >/dev/null && shift && source "$0"',
+             str(script), str(functions), *args],
             env=env, capture_output=True, text=True,
         )
         return run, root
@@ -71,6 +72,31 @@ class GuestStepTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("FAIL guest ", result.stdout)
         self.assertIn("PASS guest_iommu\n", result.stdout)
+
+    def test_offline_flag_never_invokes_live_helper(self):
+        result, root = self.simulate(args=("--offline",))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("PASS guest_iommu", result.stdout)
+        self.assertIn("SKIP live", result.stdout)
+        self.assertFalse((root / "calls").exists())
+
+    def test_offline_environment_never_invokes_live_helper(self):
+        result, root = self.simulate(skip_live="1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("SKIP live", result.stdout)
+        self.assertFalse((root / "calls").exists())
+
+    def test_default_still_reaches_simulated_live_helper(self):
+        result, root = self.simulate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((root / "calls").read_text(), "live\n")
+
+    def test_unknown_option_rejected_before_steps(self):
+        result, root = self.simulate(args=("--offine",))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unknown option", result.stderr)
+        self.assertNotIn("PASS", result.stdout)
+        self.assertFalse((root / "calls").exists())
 
 
 if __name__ == "__main__":
