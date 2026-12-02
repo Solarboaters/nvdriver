@@ -130,7 +130,8 @@ ifdef RUST_KERNEL_EXTRA_FLAGS
 RUST_KERNEL_FLAGS += $(RUST_KERNEL_EXTRA_FLAGS)
 endif
 RUST_EXTRA_FLAGS_RECEIPT := $(ROOT)/target/build-product/extra-flags.txt
-RUST_EXTRA_FLAGS_STATE := extra:$(strip $(RUST_KERNEL_EXTRA_FLAGS))
+# Hash the unmodified value: strip would collapse spaces inside quoted arguments.
+RUST_EXTRA_FLAGS_STATE := extra:$(shell printf '%s' $(call nv_rs_shell_quote,$(RUST_KERNEL_EXTRA_FLAGS)) | python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')
 ifneq ($(strip $(shell cat $(call nv_rs_shell_quote,$(RUST_EXTRA_FLAGS_RECEIPT)) 2>/dev/null)),$(strip $(RUST_EXTRA_FLAGS_STATE)))
 ifneq ($(shell mkdir -p $(call nv_rs_shell_quote,$(dir $(RUST_EXTRA_FLAGS_RECEIPT))) && printf '%s\n' $(call nv_rs_shell_quote,$(RUST_EXTRA_FLAGS_STATE)) > $(call nv_rs_shell_quote,$(RUST_EXTRA_FLAGS_RECEIPT).tmp).$$$$ && mv -f $(call nv_rs_shell_quote,$(RUST_EXTRA_FLAGS_RECEIPT).tmp).$$$$ $(call nv_rs_shell_quote,$(RUST_EXTRA_FLAGS_RECEIPT)) && echo ok),ok)
 $(error Cannot write Rust extra-flags receipt $(RUST_EXTRA_FLAGS_RECEIPT))
