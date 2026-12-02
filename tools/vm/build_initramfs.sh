@@ -17,17 +17,29 @@ fi
 stage_elf_deps() {
     bin=$1
     root=$2
-    command -v ldd >/dev/null 2>&1 || return 0
-    ldd_out=$(ldd "$bin" 2>/dev/null || true)
+    command -v ldd >/dev/null 2>&1 || {
+        echo "error: ldd is required to inspect $bin" >&2
+        return 1
+    }
+    ldd_status=0
+    ldd_out=$(LC_ALL=C ldd "$bin" 2>&1) || ldd_status=$?
     case "$ldd_out" in
-        ""|*"not a dynamic executable"*|*"statically linked"*) return 0 ;;
+        *"not a dynamic executable"*|*"statically linked"*) return 0 ;;
     esac
+    if [ "$ldd_status" -ne 0 ] || [ -z "$ldd_out" ] ||
+       printf '%s\n' "$ldd_out" | grep -q '=> not found'; then
+        printf 'error: cannot stage dependencies for %s:\n%s\n' "$bin" "$ldd_out" >&2
+        return 1
+    fi
     printf '%s\n' "$ldd_out" | awk '{
         for (i = 1; i <= NF; i++) {
             if (substr($i, 1, 1) == "/") print $i;
         }
     }' | sort -u | while IFS= read -r lib; do
-        [ -r "$lib" ] || continue
+        [ -r "$lib" ] || {
+            echo "error: unreadable dependency $lib for $bin" >&2
+            exit 1
+        }
         rel=${lib#/}
         mkdir -p "$root/$(dirname "$rel")"
         if [ -L "$lib" ]; then

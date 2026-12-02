@@ -28,9 +28,11 @@ class ArchiveBuildTests(unittest.TestCase):
             artifact.parent.mkdir(parents=True, exist_ok=True)
             artifact.write_text("synthetic fixture\n", encoding="utf-8")
 
+        (self.root / "busybox").chmod(0o755)
         self.output = self.root / "target/vm/initramfs.cpio.gz"
         self.bin_dir = self.root / "bin"
         self.bin_dir.mkdir()
+        self.stub("ldd", 'echo "statically linked"')
         self.stub("sudo", 'echo "unexpected sudo invocation" >&2\nexit 99')
 
     def stub(self, name, body):
