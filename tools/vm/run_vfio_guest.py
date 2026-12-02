@@ -60,7 +60,28 @@ def ensure_vfio_bound(bdf: str) -> None:
     sh(f"echo {bdf} | sudo tee /sys/bus/pci/drivers/vfio-pci/bind >/dev/null")
 
 
-def build_initramfs(guest_cmd: str, extra_modparams: str, driver: str, out_dir: Path, initramfs_path: Path) -> None:
+def optional_storage(host_home: Path | None, model_disk: Path | None) -> tuple[list[str], str]:
+    """Validate opt-in storage before GPU unbinding; return QEMU args and guest mounts."""
+    arguments: list[str] = []
+    mounts: list[str] = []
+    if host_home is not None:
+        if not host_home.is_dir():
+            raise ValueError(f"--host-home must be an existing directory: {host_home}")
+        source = str(host_home.resolve()).replace(",", ",,")
+        arguments += ["-virtfs", f"local,path={source},mount_tag=hosthome,security_model=none,readonly=on"]
+        mounts += ["mkdir -p /mnt/host-home",
+                   "mount -t 9p -o trans=virtio,version=9p2000.L,ro,msize=1048576 hosthome /mnt/host-home"]
+    if model_disk is not None:
+        if not (model_disk.is_file() or model_disk.is_block_device()):
+            raise ValueError(f"--model-disk must be an existing raw image or partition: {model_disk}")
+        source = str(model_disk.resolve()).replace(",", ",,")
+        arguments += ["-drive", f"file={source},format=raw,if=virtio,readonly=on,cache=writeback"]
+        mounts += ["mkdir -p /mnt/ai-models",
+                   "mount -t ext4 -o ro,noload /dev/vda /mnt/ai-models"]
+    return arguments, "\n".join(mounts)
+
+
+def build_initramfs(guest_cmd: str, extra_modparams: str, driver: str, out_dir: Path, initramfs_path: Path, *, storage_mounts: str = "") -> None:
     fs = out_dir / "root"
     if fs.exists():
         shutil.rmtree(fs)
@@ -176,10 +197,7 @@ insmod /kmods/9p.ko
 
 mount -t 9p -o trans=virtio,version=9p2000.L,ro,msize=1048576 hostusr /usr
 mount -t 9p -o trans=virtio,version=9p2000.L,msize=1048576 repo /repo
-mkdir -p /home/archivect
-mount -t 9p -o trans=virtio,version=9p2000.L,ro,msize=1048576 hosthome /home/archivect
-mkdir -p /mnt/ai-models
-mount -t ext4 -o ro,noload /dev/vda /mnt/ai-models 2>&1
+{storage_mounts}
 export PATH="/bin:/usr/bin:/usr/sbin"
 export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:/usr/local/cuda/lib64"
 
@@ -242,7 +260,15 @@ def main() -> int:
         default='/repo/target/hardware-hello/cuda-parity-suite /repo/target/hardware-hello/native_hello.sm70.cubin "$GPU_BDF"',
         help="Command to execute inside the guest VM ($GPU_BDF is the first GPU BDF, $GPU_BDFS is comma-separated)",
     )
+    ap.add_argument("--host-home", type=Path,
+                    help="optional directory exported read-only at /mnt/host-home")
+    ap.add_argument("--model-disk", type=Path,
+                    help="optional raw ext4 image or partition mounted read-only at /mnt/ai-models")
     args = ap.parse_args()
+    try:
+        storage_args, storage_mounts = optional_storage(args.host_home, args.model_disk)
+    except ValueError as exc:
+        ap.error(str(exc))
     bdfs = args.bdf if args.bdf else ["0000:b3:00.0"]
 
     taint = int(Path("/proc/sys/kernel/tainted").read_text().strip())
@@ -259,7 +285,8 @@ def main() -> int:
 
     for bdf in bdfs:
         ensure_vfio_bound(bdf)
-    build_initramfs(args.cmd, args.modparams, args.driver, out_dir, initramfs_path)
+    build_initramfs(args.cmd, args.modparams, args.driver, out_dir, initramfs_path,
+                    storage_mounts=storage_mounts)
 
     hole64_gb = max(64, 64 * len(bdfs))
     ram_mb = int(os.environ.get("NV_RS_VM_RAM_MB") or max(4096, 2048 * len(bdfs)))
@@ -301,12 +328,12 @@ def main() -> int:
     qemu_cmd += [
         "-virtfs", f"local,path={ROOT},mount_tag=repo,security_model=none",
         "-virtfs", "local,path=/usr,mount_tag=hostusr,security_model=none,readonly=on",
-        "-virtfs", "local,path=/home/archivect,mount_tag=hosthome,security_model=none,readonly=on",
-        "-drive", "file=/dev/nvme0n1p1,format=raw,if=virtio,readonly=on,cache=writeback",
         "-kernel", str(VMLINUZ),
         "-initrd", str(initramfs_path),
         "-append", "console=ttyS0 rdinit=/init panic=-1 nokaslr pci=realloc",
     ]
+
+    qemu_cmd += storage_args
 
     t0 = time.monotonic()
     timed_out = False

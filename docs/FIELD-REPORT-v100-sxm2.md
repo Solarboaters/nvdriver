@@ -220,3 +220,22 @@ strata --pack <pack> --tokens-file <4k-ids> --native <shard1.gguf> --ple-gguf <s
 #58 (default OC), #63 (second process `0x65`), #76 (PCIe instability at 82/78, live-write
 wedge), #133 (bare metal NVML "blocked by the OS"), #136 (power limit / synthetic power),
 #160 (SXM2 `0x65`, and the workaround set used here).
+
+## Portable VM storage options
+
+The default VFIO runner attaches no model storage or home directory. To reproduce
+this report's optional storage setup, explicitly supply `--host-home /path/to/directory`
+and/or `--model-disk /path/to/raw-ext4-image-or-partition` to
+`tools/vm/run_vfio_guest.py`. The directory appears read-only at `/mnt/host-home`;
+the raw ext4 filesystem appears read-only at `/mnt/ai-models` with journal replay
+disabled. Adjust custom guest commands to these mount points. Paths are validated
+before GPU unbinding; specifying storage does not make the hardware test risk-free.
+
+Offline regression tests (no GPU passthrough or driver operations):
+
+```sh
+python3 tests/test_vfio_optional_storage.py
+```
+
+With QEMU installed, these include paused TCG starts with temporary storage only;
+they do not boot the guest kernel or validate GPU behaviour.
