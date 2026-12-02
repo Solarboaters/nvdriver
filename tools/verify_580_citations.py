@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     inspected = [inspect_symbol(binary, sym) for sym in args.inspect]
 
     report = {
-        "passed": len(missing) == 0,
+        "passed": digest == CANONICAL_580_SHA256 and len(missing) == 0,
         "binary": str(binary),
         "binary_sha256": digest,
         "canonical_580_sha256_match": digest == CANONICAL_580_SHA256,
