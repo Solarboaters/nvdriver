@@ -38,7 +38,8 @@ SECTIONS = {
     "P": [
         r"\.unwrap\(\)", r"\.expect\(", r"\.unwrap_or_default\(\)",
         r"\.unwrap_err\(\)", r"\.expect_err\(",
-        r"panic!\(", r"unreachable!\(", r"todo!\(", r"unimplemented!\(",
+        r"panic![ \t]*[({\[]", r"unreachable![ \t]*[({\[]",
+        r"todo![ \t]*[({\[]", r"unimplemented![ \t]*[({\[]",
     ],
     "B": [
         r"let[ \t]+_[ \t]*=",

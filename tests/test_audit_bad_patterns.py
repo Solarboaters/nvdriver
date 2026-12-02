@@ -29,6 +29,24 @@ reachability = _load_reachability()
 
 
 class AuditBadPatternsTests(unittest.TestCase):
+    def test_panic_macro_delimiters_and_spacing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "src/nvidia/src"
+            src.mkdir(parents=True)
+            for name in ("panic", "unreachable", "todo", "unimplemented"):
+                for opening, closing in (("(", ")"), ("[", "]"), ("{", "}")):
+                    for space in ("", " ", "\t"):
+                        with self.subTest(name=name, opening=opening, space=space):
+                            call = f'{name}!{space}{opening}"message"{closing};'
+                            (src / "lib.rs").write_text(
+                                f"// {call}\n"
+                                f"#[cfg(test)]\nfn test_only() {{ {call} }}\n"
+                                f"pub fn production() {{ {call} }}\n"
+                            )
+                            _, hits, _ = abp.scan(True, root=root, src_trees=(src,))
+                            self.assertEqual([h[2] for h in hits if h[0] == "P"], [4])
+
     def test_braces_in_literals_and_comments_do_not_end_test_mask(self):
         lines = [
             "#[cfg(test)]",
