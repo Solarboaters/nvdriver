@@ -40,18 +40,30 @@ This guide explains how contributors can safely test `nvdriver` on new NVIDIA GP
 Before touching any physical GPU, verify that the tree builds cleanly and passes all offline checks and software QEMU EDU guest tests:
 
 ```bash
-# Full 31-check offline gate (Rust unit/oracle tests, kernel module hygiene, QEMU EDU)
-sh tools/validate_all.sh
-
-# Or run the core checks directly:
+# Build and host-side checks; these do not load a module on the host:
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 make modules
 python3 tools/check_native_codegen.py
+
+# Prepare the software-only EDU guest before running it:
+sh tools/vm/build_guest_test.sh
+sh tools/vm/build_initramfs.sh
 python3 tools/vm/run_guest.py
 python3 tools/vm/run_guest.py --iommu
 ```
+
+`tools/validate_all.sh` is **not an offline-only command** on this branch: its
+`live` step calls `sudo -n python3 tools/run_live_control.py`, which loads a
+module on the host. Do not run it as a substitute for the commands above when
+host module loading is not intended. A proposed `--offline` option is tracked
+separately in #217; it is not available in this branch.
+
+The EDU commands require matching kernel headers, a readable kernel image,
+BusyBox, cpio, QEMU and KVM access. Building the initramfs may request permission
+to read the kernel image or create its console node. The guest uses QEMU's EDU
+PCI device, not GPU passthrough, and does not validate physical GPU behaviour.
 
 Key kernel-module hygiene invariants enforced automatically by `tools/check_kernel_module.py`:
 - **0** unsupported GOT relocations (`R_X86_64_GOTPCREL`)
