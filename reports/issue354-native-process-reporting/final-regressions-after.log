@@ -1,0 +1,32 @@
+    Blocking waiting for file lock on build directory
+   Compiling nv-rs-core v0.1.0 (<checkout>/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.39s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 13 tests
+GET_PIDS status=0x0, count=1, first_pid=4242
+test rmapi::gpu_tests::process_reporting::issue354_control_gpu_id_still_works ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_lists_live_subdevice_pid ... oknative stages: [4242, 4343], GPU1 [4444], duplicate close [4242, 4343], other close [4242]
+
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_rejects_invalid_counts ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_namespace_visibility_and_pid_reuse ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_rejects_zero_pid_and_unknown_index_per_entry ... ok
+invalid GET_PIDS idType=2: status=0x1f
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_missing_nonzero_pid_is_empty_success ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_process_order_follows_clients_not_resource_allocation_order ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_list_separates_gpus_deduplicates_and_cleans_up ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_memory_allocation_duplication_free_and_namespace ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_rejects_invalid_pid_query_type ... ok
+test rmapi::channel_tests::issue354_native_compute_process_appears_only_with_live_engine_object ... GET_PID_INFO status=0x0, entry_status=0x0
+ok
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_for_live_client_without_allocations ... ok
+stock comparison pids_0: match=true, status=0x0/0x0, first byte difference=None
+stock comparison pids_2: match=true, status=0x1f/0x1f, first byte difference=None
+stock comparison pid_info_4242: match=true, status=0x0/0x0, first byte difference=None
+stock comparison pid_info_9999: match=true, status=0x0/0x0, first byte difference=None
+stock comparison pid_info_0: match=true, status=0x0/0x0, first byte difference=None
+stock comparison gpu_id: match=true, status=0x0/0x0, first byte difference=None
+test rmapi::gpu_tests::process_reporting::issue354_exact_stock_instruction_outputs ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 0.01s
+

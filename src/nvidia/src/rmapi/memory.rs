@@ -1425,6 +1425,12 @@ pub struct MappingContext {
 /// The operating-system side of memory objects: the functions of the open kernel interface
 /// layer the original calls on these paths, plus the two hardware operations of this slice.
 pub trait OsMemory {
+    /// Visible PID for the recorded process identity, or zero for a dead/hidden process.
+    /// Providers without a namespace/lifetime check must not expose a raw PID.
+    fn process_id_in_namespace(&self, _pid: u32, _start: u64) -> u32 {
+        0
+    }
+
     /// `nv_alloc_pages` of `count` 4 KiB pages in granules of `page` bytes (zeroed,
     /// encrypted as the host is; `node` is a NUMA node or -1).
     fn alloc_pages(

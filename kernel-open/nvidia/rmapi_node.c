@@ -18,6 +18,9 @@
 #include <linux/mutex.h>
 #include <linux/namei.h>
 #include <linux/pci.h>
+#include <linux/pid_namespace.h>
+#include <linux/rcupdate.h>
+#include <linux/sched.h>
 #include <linux/poll.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
@@ -35,6 +38,23 @@
 #include "pci_adapter.h"
 #include "rmapi_node.h"
 #include "uvm_node.h"
+
+/* Shared by native RM reporting and the GSP route; also linked by the EDU guest. */
+u32 nv_rs_os_pid_in_namespace(u32 tgid, u64 start);
+u32 nv_rs_os_pid_in_namespace(u32 tgid, u64 start)
+{
+    struct task_struct *task;
+    struct pid *pid;
+    u32 visible = 0;
+
+    rcu_read_lock();
+    pid = find_pid_ns(tgid, &init_pid_ns);
+    task = pid ? pid_task(pid, PIDTYPE_TGID) : NULL;
+    if (task && READ_ONCE(task->start_boottime) == start)
+        visible = pid_nr_ns(pid, task_active_pid_ns(current));
+    rcu_read_unlock();
+    return visible;
+}
 
 struct nv_rs_rmapi_gpu {
     u32 domain;

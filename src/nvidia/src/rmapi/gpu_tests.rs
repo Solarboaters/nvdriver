@@ -3896,3 +3896,6 @@ fn r620_resized_controls_execute_cleanly_on_gv100() {
     let mut p_852e = std::vec![0u8; 1_432];
     assert_eq!(run_ctrl(&mut node, subdev, 0x2080_852e, &mut p_852e), 0);
 }
+
+#[path = "gpu_process_tests.rs"]
+mod process_reporting;

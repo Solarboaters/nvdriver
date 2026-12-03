@@ -351,11 +351,18 @@ impl Engine for RecordingEngine {
 /// channel code stores through a kernel mapping is kept.
 #[derive(Default)]
 pub(super) struct TestOs {
+    process: Option<(u32, u64, u32)>,
     tokens: u64,
     pub stored: BTreeMap<(OsToken, u64), Vec<u8>>,
 }
 
 impl OsMemory for TestOs {
+    fn process_id_in_namespace(&self, pid: u32, start: u64) -> u32 {
+        self.process
+            .filter(|&(p, s, _)| (p, s) == (pid, start))
+            .map_or(0, |(_, _, visible)| visible)
+    }
+
     fn alloc_pages(
         &mut self,
         _: u32,
@@ -3668,4 +3675,45 @@ fn compare_original_channel() {
         "the record at {path} exists but its replay is not written yet: see \
          rmapi-implementation-notes.md 11.8"
     );
+}
+
+#[test]
+fn issue354_native_compute_process_appears_only_with_live_engine_object() {
+    let mut world = World::bare();
+    world.who.pid = 4242;
+    world.client = world.root(world.who.owner);
+    world
+        .node
+        .server
+        .record_client_process_start(world.client, 100);
+    world.os.process = Some((4242, 100, 42));
+    world.populate(world.client);
+    world.compute_group(TSG, SHARE);
+    assert_eq!(
+        world
+            .channel(TSG, CH0, &ChannelParams::workload(0, NOTIFIER, SHARE))
+            .0,
+        0
+    );
+    let query = |world: &mut World, class: u32| {
+        let mut params = vec![0; super::pid_info::GET_PIDS_PARAMS];
+        put(&mut params, 4, class);
+        let (status, out) = world.control(SUBDEVICE, super::pid_info::CMD_GET_PIDS, &params);
+        assert_eq!(status, 0);
+        let count = word(&out, 8);
+        (0..count as usize)
+            .map(|i| word(&out, 12 + 4 * i))
+            .collect::<Vec<_>>()
+    };
+    assert!(query(&mut world, channel::CLASS_COMPUTE).is_empty());
+    assert_eq!(
+        world
+            .alloc(CH0, 0x5c000050, channel::CLASS_COMPUTE, &[0; 16])
+            .0,
+        0
+    );
+    assert_eq!(query(&mut world, channel::CLASS_COMPUTE), vec![42]);
+    assert!(query(&mut world, channel::CLASS_COPY).is_empty());
+    assert_eq!(world.free(0x5c000050), 0);
+    assert!(query(&mut world, channel::CLASS_COMPUTE).is_empty());
 }

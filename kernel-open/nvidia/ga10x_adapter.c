@@ -318,22 +318,6 @@ u64 nv_rs_os_process_start(void)
     return READ_ONCE(current->group_leader->start_boottime);
 }
 
-u32 nv_rs_os_pid_in_namespace(u32 tgid, u64 start);
-u32 nv_rs_os_pid_in_namespace(u32 tgid, u64 start)
-{
-    struct task_struct *task;
-    struct pid *pid;
-    u32 visible = 0;
-
-    rcu_read_lock();
-    pid = find_pid_ns(tgid, &init_pid_ns);
-    task = pid ? pid_task(pid, PIDTYPE_TGID) : NULL;
-    if (task && READ_ONCE(task->start_boottime) == start)
-        visible = pid_nr_ns(pid, task_active_pid_ns(current));
-    rcu_read_unlock();
-    return visible;
-}
-
 /* CPU clocks for GPU / CPU time correlation: 1 = wall clock (us since the epoch), 2 = TSC, 3 = monotonic raw (ns) */
 u64 nv_rs_os_cpu_clock(u32 which);
 u64 nv_rs_os_cpu_clock(u32 which)

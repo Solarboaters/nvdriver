@@ -1,0 +1,97 @@
+   Compiling nv-rs-core v0.1.0 (<checkout>/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.06s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 13 tests
+
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_memory_allocation_duplication_free_and_namespace' (300) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:507:5:
+assertion `left == right` failed
+  left: 31
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+GET_PIDS status=0x0, count=0, first_pid=0
+
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_lists_live_subdevice_pid' (299) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:164:5:
+assertion `left == right` failed: one live subdevice owned by PID 4242
+  left: 0
+ right: 1
+
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_namespace_visibility_and_pid_reuse' (301) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:453:9:
+assertion `left == right` failed
+  left: []
+ right: [42, 143]
+GET_PID_INFO status=0x0, entry_status=0x1f
+
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_pid_info_for_live_client_without_allocations' (302) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:205:5:
+assertion `left == right` failed
+  left: 31
+ right: 0
+
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_pid_info_missing_nonzero_pid_is_empty_success' (303) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:335:5:
+assertion `left == right` failed
+  left: 31
+ right: 0
+
+thread 'rmapi::channel_tests::issue354_native_compute_process_appears_only_with_live_engine_object' (296) panicked at src/nvidia/src/rmapi/channel_tests.rs:3715:5:
+assertion `left == right` failed
+  left: []
+ right: [42]
+test rmapi::gpu_tests::process_reporting::issue354_control_gpu_id_still_works ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_lists_live_subdevice_pid ... FAILED
+test rmapi::gpu_tests::process_reporting::issue354_native_memory_allocation_duplication_free_and_namespace ... FAILED
+test rmapi::gpu_tests::process_reporting::issue354_native_namespace_visibility_and_pid_reuse ... FAILED
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_for_live_client_without_allocations ... 
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_process_order_follows_clients_not_resource_allocation_order' (307) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:615:5:
+assertion `left == right` failed
+  left: 0
+ right: 3
+FAILED
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_rejects_invalid_counts ... ok
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_missing_nonzero_pid_is_empty_success ... FAILED
+native stages: [], GPU1 [], duplicate close [], other close []
+invalid GET_PIDS idType=2: status=0x0
+test rmapi::channel_tests::issue354_native_compute_process_appears_only_with_live_engine_object ... FAILED
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_info_rejects_zero_pid_and_unknown_index_per_entry ... 
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_pid_list_separates_gpus_deduplicates_and_cleans_up' (306) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:309:5:
+assertion `left == right` failed
+  left: []
+ right: [4242, 4343]
+ok
+
+thread 'rmapi::gpu_tests::process_reporting::issue354_native_rejects_invalid_pid_query_type' (308) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:183:5:
+assertion `left == right` failed
+  left: 0
+ right: 31
+stock comparison pids_0: match=false, status=0x0/0x0, first byte difference=Some(4)
+test rmapi::gpu_tests::process_reporting::issue354_native_process_order_follows_clients_not_resource_allocation_order ... FAILED
+test rmapi::gpu_tests::process_reporting::issue354_native_pid_list_separates_gpus_deduplicates_and_cleans_up ... FAILED
+test rmapi::gpu_tests::process_reporting::issue354_native_rejects_invalid_pid_query_type ... FAILED
+stock comparison pids_2: match=false, status=0x0/0x1f, first byte difference=Some(0)
+stock comparison pid_info_4242: match=false, status=0x0/0x0, first byte difference=Some(16)
+stock comparison pid_info_9999: match=false, status=0x0/0x0, first byte difference=Some(16)
+stock comparison pid_info_0: match=true, status=0x0/0x0, first byte difference=None
+stock comparison gpu_id: match=true, status=0x0/0x0, first byte difference=None
+
+thread 'rmapi::gpu_tests::process_reporting::issue354_exact_stock_instruction_outputs' (298) panicked at src/nvidia/src/rmapi/gpu_process_tests.rs:415:5:
+assertion `left == right` failed: native output differs from captured unmodified stock instructions
+  left: 4
+ right: 0
+test rmapi::gpu_tests::process_reporting::issue354_exact_stock_instruction_outputs ... FAILED
+
+failures:
+
+failures:
+    rmapi::channel_tests::issue354_native_compute_process_appears_only_with_live_engine_object
+    rmapi::gpu_tests::process_reporting::issue354_exact_stock_instruction_outputs
+    rmapi::gpu_tests::process_reporting::issue354_native_lists_live_subdevice_pid
+    rmapi::gpu_tests::process_reporting::issue354_native_memory_allocation_duplication_free_and_namespace
+    rmapi::gpu_tests::process_reporting::issue354_native_namespace_visibility_and_pid_reuse
+    rmapi::gpu_tests::process_reporting::issue354_native_pid_info_for_live_client_without_allocations
+    rmapi::gpu_tests::process_reporting::issue354_native_pid_info_missing_nonzero_pid_is_empty_success
+    rmapi::gpu_tests::process_reporting::issue354_native_pid_list_separates_gpus_deduplicates_and_cleans_up
+    rmapi::gpu_tests::process_reporting::issue354_native_process_order_follows_clients_not_resource_allocation_order
+    rmapi::gpu_tests::process_reporting::issue354_native_rejects_invalid_pid_query_type
+
+test result: FAILED. 3 passed; 10 failed; 0 ignored; 0 measured; 1249 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nv-rs-core --lib`

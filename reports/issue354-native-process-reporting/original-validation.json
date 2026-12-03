@@ -1,0 +1,391 @@
+{
+  "reference_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "tests": [
+    {
+      "name": "live subdevice",
+      "actual": [
+        0,
+        [
+          4242
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          4242
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "invalid id type",
+      "actual": [
+        31,
+        []
+      ],
+      "expected": [
+        31,
+        []
+      ],
+      "passed": true
+    },
+    {
+      "name": "live PID no allocation",
+      "actual": [
+        0,
+        0,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "nonzero missing PID",
+      "actual": [
+        0,
+        0,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "zero PID",
+      "actual": [
+        0,
+        31,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        31,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "unknown info index",
+      "actual": [
+        0,
+        31,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        31,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "invalid count 0",
+      "actual": 31,
+      "expected": 31,
+      "passed": true
+    },
+    {
+      "name": "invalid count 201",
+      "actual": 31,
+      "expected": 31,
+      "passed": true
+    },
+    {
+      "name": "invalid count 4294967295",
+      "actual": 31,
+      "expected": 31,
+      "passed": true
+    },
+    {
+      "name": "duplicate client PID",
+      "actual": [
+        0,
+        [
+          4242
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          4242
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "two distinct PIDs",
+      "actual": [
+        0,
+        [
+          4242,
+          4343
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          4242,
+          4343
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "duplicate client free",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "same PID remains after one client closes",
+      "actual": [
+        0,
+        [
+          4242,
+          4343
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          4242,
+          4343
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "namespace translated PIDs",
+      "actual": [
+        0,
+        [
+          42,
+          143
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          42,
+          143
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "hidden PID omitted",
+      "actual": [
+        0,
+        [
+          42
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          42
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "other process free",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "closed process removed",
+      "actual": [
+        0,
+        [
+          4242
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          4242
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "client order despite reversed resource allocation",
+      "actual": [
+        0,
+        [
+          4242,
+          4444,
+          4545
+        ]
+      ],
+      "expected": [
+        0,
+        [
+          4242,
+          4444,
+          4545
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "video allocation status",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "2 MiB private memory",
+      "actual": [
+        0,
+        0,
+        [
+          2097152,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        [
+          2097152,
+          0,
+          0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "duplicate escape status",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "duplicate resource status",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "owned and duplicated shared memory",
+      "actual": [
+        0,
+        0,
+        [
+          0,
+          2097152,
+          2097152
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        [
+          0,
+          2097152,
+          2097152
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "duplicate free status",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "private memory after duplicate free",
+      "actual": [
+        0,
+        0,
+        [
+          2097152,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        [
+          2097152,
+          0,
+          0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "name": "video free status",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "zero memory after free",
+      "actual": [
+        0,
+        0,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "passed": true
+    }
+  ]
+}

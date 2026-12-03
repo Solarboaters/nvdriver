@@ -85,6 +85,15 @@ pub struct Scope<'a> {
     pub internal: &'a dyn Fn(u32, u32) -> Option<u32>,
 }
 
+/// Read-only client/resource identity for controls that report cross-client state.
+/// The resource server has already checked the calling client's access.
+pub struct ControlScope<'a> {
+    /// Next live client in handle order, matching the RM client iterator.
+    pub next_client: &'a dyn Fn(u32) -> Option<u32>,
+    pub process_of: &'a dyn Fn(u32) -> Option<(u32, u64)>,
+    pub object_of: &'a dyn Fn(u32, u32) -> Option<ObjectRef>,
+}
+
 /// Internal allocations one constructor can make (up to 6 for a device-parented channel
 /// that creates its own RM-allocated TSG, 0x93, 0x90, 2 legacy shares, and 0xc572).
 pub const INTERNAL_PER_REQUEST: usize = 8;
@@ -106,6 +115,15 @@ pub trait Objects {
         method: &ControlMethod,
         params: &mut [u8],
     ) -> NvStatus;
+    fn control_scoped(
+        &mut self,
+        object: &ObjectRef,
+        method: &ControlMethod,
+        params: &mut [u8],
+        _scope: &ControlScope,
+    ) -> NvStatus {
+        self.control(object, method, params)
+    }
     /// Whether `candidate` has registered itself as a dependant of `object`
     /// (`refAddDependant`). Queried during `clientUpdatePendingFreeList` to enumerate
     /// live dependants in `(internal_class, handle)` order.
@@ -1281,7 +1299,25 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
             return status::LIB_RM_VERSION_MISMATCH;
         }
         if object.internal_class != CLIENT_CLASS_ID {
-            return objects.control(&object, method, params);
+            let scope = ControlScope {
+                next_client: &|after| {
+                    self.clients
+                        .iter()
+                        .flatten()
+                        .map(|client| client.handle)
+                        .filter(|&handle| handle > after)
+                        .min()
+                },
+                process_of: &|client| self.client_process(client),
+                object_of: &|client, handle| {
+                    if self.invalidated(client, handle) {
+                        None
+                    } else {
+                        self.object(client, handle)
+                    }
+                },
+            };
+            return objects.control_scoped(&object, method, params, &scope);
         }
         match request.cmd {
             client::CMD_BUILD_VERSION_V2 => client::build_version_v2(params),

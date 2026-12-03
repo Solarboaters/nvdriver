@@ -21,6 +21,7 @@ use nv_rs_core::rmapi::status;
 use crate::kernel_vec::KernelVec;
 
 unsafe extern "C" {
+    fn nv_rs_os_pid_in_namespace(tgid: u32, start: u64) -> u32;
     fn nv_rs_rmapi_os_alloc_pages(
         count: u64,
         page: u64,
@@ -77,6 +78,12 @@ unsafe extern "C" {
 pub struct KernelOs;
 
 impl OsMemory for KernelOs {
+    fn process_id_in_namespace(&self, pid: u32, start: u64) -> u32 {
+        // SAFETY: the C helper checks process lifetime under RCU and returns only
+        // a PID visible in the querying task's namespace. No pointer is retained.
+        unsafe { nv_rs_os_pid_in_namespace(pid, start) }
+    }
+
     /// One zeroed kernel page per 4 KiB page. Big and huge granules and contiguous runs of
     /// more than one page are NOT_SUPPORTED; past the node's page budget NO_MEMORY (0x51).
     /// The cache type is recorded only: the pages keep the kernel's cached attribute.

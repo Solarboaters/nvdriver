@@ -70,7 +70,7 @@ use crate::rmapi::providers::class_db::{self, DisplayFuse, Stage};
 use crate::rmapi::providers::kernel_bus::{self, Chipset};
 use crate::rmapi::providers::kernel_ce::{self, CeMapping};
 use crate::rmapi::providers::kernel_rc::{self, Requests, Watchdog};
-use crate::rmapi::server::{ObjectRef, Objects, Scope};
+use crate::rmapi::server::{ControlScope, ObjectRef, Objects, Scope};
 use crate::rmapi::slab::{DefaultAlloc, RmAlloc, Slab};
 use crate::rmapi::status;
 use crate::rmapi::system::GpuTable;
@@ -255,7 +255,7 @@ pub const CMD_GPU_GET_OEM_BOARD_INFO: u32 = 0x2080_013f;
 pub const CMD_GPU_GET_INFOROM_OBJECT_VERSION: u32 = 0x2080_014b;
 pub const CMD_GPU_GET_INFOROM_IMAGE_VERSION: u32 = 0x2080_0156;
 pub const CMD_GPU_VALIDATE_INFOROM: u32 = 0x2080_0157;
-pub const CMD_GPU_GET_ENGINES_V2: u32 = 0x2080_018d;
+pub const CMD_GPU_GET_PIDS: u32 = 0x2080_018d;
 pub const CMD_GPU_GET_FABRIC_PROBE_STATE: u32 = 0x2080_01a3;
 pub const CMD_GPU_GET_PART_NUMBER: u32 = 0x2080_01a4;
 pub const CMD_FB_GET_OFFLINED_PAGES: u32 = 0x2080_1322;
@@ -451,7 +451,7 @@ pub const IMPLEMENTED: [u32; 2077] = [
     CMD_GPU_GET_INFOROM_OBJECT_VERSION,
     CMD_GPU_GET_INFOROM_IMAGE_VERSION,
     CMD_GPU_VALIDATE_INFOROM,
-    CMD_GPU_GET_ENGINES_V2,
+    CMD_GPU_GET_PIDS,
     CMD_GPU_GET_FABRIC_PROBE_STATE,
     CMD_GPU_GET_PART_NUMBER,
     CMD_FB_GET_OFFLINED_PAGES,
@@ -5575,6 +5575,102 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             .filter(|h| *h != 0)
     }
 
+    fn control_scoped(
+        &mut self,
+        object: &ObjectRef,
+        method: &ControlMethod,
+        mut params: &mut [u8],
+        scope: &ControlScope,
+    ) -> NvStatus {
+        use super::pid_info::{self, PidQuery};
+        if !matches!(
+            method.id,
+            pid_info::CMD_GET_PIDS | pid_info::CMD_GET_PID_INFO
+        ) {
+            return self.control(object, method, params);
+        }
+        let Some(entry) = self.classes.find(object.client, object.handle) else {
+            return status::NOT_SUPPORTED;
+        };
+        let Some(gpu) = self.gpus.facts_mut(entry.gpu_id) else {
+            return status::INVALID_STATE;
+        };
+        if gpu.boot0 == 0 {
+            return status::NOT_SUPPORTED;
+        }
+        let visible_pid = |client| {
+            (scope.process_of)(client).map_or(0, |(pid, start)| {
+                self.os.process_id_in_namespace(pid, start)
+            })
+        };
+        if method.id == pid_info::CMD_GET_PIDS {
+            let query = match pid_info::pid_query(params) {
+                Ok(query) => query,
+                Err(error) => return error,
+            };
+            let mut count = 0;
+            let mut previous = 0;
+            while let Some(client) = (scope.next_client)(previous) {
+                previous = client;
+                let pid = visible_pid(client);
+                if pid == 0 {
+                    continue;
+                }
+                let matches = self.classes.entries.iter().flatten().any(|candidate| {
+                    if candidate.client != client || candidate.gpu_id != entry.gpu_id {
+                        return false;
+                    }
+                    let Some(resource) = (scope.object_of)(client, candidate.handle) else {
+                        return false;
+                    };
+                    match query {
+                        PidQuery::Subdevice => candidate.kind == Kind::Subdevice,
+                        PidQuery::ChannelObject(class) => {
+                            candidate.kind == Kind::EngineObject
+                                && resource.class == class
+                                && self.classes.find(client, candidate.parent).is_some_and(
+                                    |parent| {
+                                        parent.kind == Kind::Channel
+                                            && parent.gpu_id == entry.gpu_id
+                                    },
+                                )
+                        }
+                        PidQuery::Nothing => false,
+                    }
+                });
+                if matches {
+                    count = pid_info::pids_add(params, count, pid);
+                    if count == pid_info::GET_PIDS_MAX {
+                        break;
+                    }
+                }
+            }
+            pid_info::pids_finish(params, count);
+        } else {
+            let count = match pid_info::pid_info_begin(params) {
+                Ok(count) => count,
+                Err(error) => return error,
+            };
+            self.classes.memory.visit_video_usage(
+                entry.gpu_id,
+                &mut params,
+                |_, client| {
+                    let pid = visible_pid(client);
+                    (pid != 0).then_some(pid)
+                },
+                |params, pid, bucket, bytes| {
+                    let share = match bucket {
+                        0 => memory::VideoShare::Private,
+                        1 => memory::VideoShare::Owned,
+                        _ => memory::VideoShare::Duped,
+                    };
+                    pid_info::pid_info_add(params, count, pid, bytes, share);
+                },
+            );
+        }
+        status::OK
+    }
+
     fn control(
         &mut self,
         object: &ObjectRef,
@@ -5815,7 +5911,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 }
             }
             CMD_GPU_VALIDATE_INFOROM => status::OK,
-            CMD_GPU_GET_ENGINES_V2 | CMD_GPU_GET_FABRIC_PROBE_STATE => {
+            CMD_GPU_GET_FABRIC_PROBE_STATE => {
                 clear(params);
                 status::OK
             }
