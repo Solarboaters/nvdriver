@@ -115,6 +115,22 @@ class PreflightTest(unittest.TestCase):
         self.assertFalse(result["pci"]["identification_complete"])
         self.assertTrue(any("GPU ownership unverified" in x for x in result["warnings"]))
 
+    def test_regular_firmware_metadata_is_not_an_unreadable_directory(self):
+        self.put(self.fw, "nvidia/README", "firmware notes")
+        self.put(self.fw, "nvidia-rs/LICENSE", "license text")
+        self.put(self.fw, "nvidia/ga102/gsp", "not a firmware directory")
+        firmware = self.put(self.fw, "nvidia/580.178.04/gsp_ga10x.bin")
+        (self.fw / "nvidia/README-link").symlink_to(self.fw / "nvidia/README")
+        result = self.report()
+        self.assertEqual(result["firmware"]["files"], [{
+            "file": firmware.relative_to(self.fw).as_posix(), "state": "readable",
+        }])
+        self.assertFalse(any("Firmware inventory incomplete" in warning
+                             for warning in result["warnings"]))
+        for name in ("nvidia/README", "nvidia/README-link", "nvidia-rs/LICENSE",
+                     "nvidia/ga102/gsp"):
+            self.assertNotIn(name, result["firmware"]["visibility"])
+
     def test_inaccessible_firmware_version_preserved(self):
         inaccessible = self.fw / "nvidia/580.178.04"
         inaccessible.mkdir(parents=True)
@@ -254,6 +270,29 @@ class PreflightTest(unittest.TestCase):
         result = preflight.collect("test", None, self.sys, self.fw, lambda _: "/fake/tool")
         self.assertIn("Selected kernel output is explicitly empty", result["observed_build_blockers"])
         self.assertTrue(all(v == "unverified" for v in result["kernel_build"]["files"].values()))
+
+    def test_rustup_only_install_is_unverified_without_execution(self):
+        self.prepared()
+        rustup = self.put(self.root, ".cargo/bin/rustup", "must not be executed")
+        rustup.chmod(0o700)
+        for on_path in (True, False):
+            rustup.chmod(0o600 if on_path else 0o700)
+            with self.subTest(on_path=on_path), mock.patch.object(Path, "home", return_value=self.root):
+                which = lambda name: (None if name == "rustc" or
+                                      (name == "rustup" and not on_path) else "/fake/tool")
+                result = self.report(which=which)
+                self.assertEqual(result["observed_build_blockers"], [])
+                self.assertTrue(any("rustup" in x and "unverified" in x
+                                    for x in result["warnings"]))
+                self.assertNotIn(str(self.root), json.dumps(result))
+                with mock.patch.dict(preflight.os.environ, {"RUSTC": ""}):
+                    self.assertIn("Configured RUSTC override is not an executable command",
+                                  self.report(which=which)["observed_build_blockers"])
+        rustup.chmod(0o600)
+        with mock.patch.object(Path, "home", return_value=self.root):
+            result = self.report(which=lambda name: None if name in ("rustc", "rustup") else "/fake/tool")
+        self.assertIn("Required build/inspection command not found: rustc",
+                      result["observed_build_blockers"])
 
     def test_missing_make_is_reported(self):
         result = self.report(which=lambda name: None if name == "make" else "/fake/tool")

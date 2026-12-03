@@ -18,7 +18,7 @@ KERNEL_FLAGS = (
     "CONFIG_ARM64_BTI_KERNEL", "CONFIG_ARM64_PTR_AUTH_KERNEL",
     "CONFIG_SHADOW_CALL_STACK",
 )
-TOOLS = ("make", "rustc", "python3", "modinfo", "cc", "clang",
+TOOLS = ("make", "rustc", "rustup", "python3", "modinfo", "cc", "clang",
          "ld", "ld.lld", "nm", "llvm-nm", "objdump", "readelf")
 
 
@@ -49,6 +49,8 @@ def directory_entries(path):
         return [], "missing"
     except PermissionError:
         return [], "inaccessible"
+    except NotADirectoryError:
+        return [], "not-directory"
     except OSError:
         return [], "unavailable"
 
@@ -130,6 +132,8 @@ def firmware_inventory(firmware_root):
         visibility[family] = state
         for version in versions:
             entries, state = directory_entries(version)
+            if state == "not-directory":
+                continue
             visibility[version.relative_to(firmware_root).as_posix()] = state
             for entry in entries:
                 if family == "nvidia" and entry.name == "gsp":
@@ -137,6 +141,8 @@ def firmware_inventory(firmware_root):
                     # nvidia/ga102/gsp/gsp-535.113.01.bin. Also inventory
                     # the boot microcode emitted by extract_gsp_boot_ucode.py.
                     gsp_entries, state = directory_entries(entry)
+                    if state == "not-directory":
+                        continue
                     visibility[entry.relative_to(firmware_root).as_posix()] = state
                     for firmware in gsp_entries:
                         if firmware.name.startswith((
@@ -150,9 +156,9 @@ def firmware_inventory(firmware_root):
             "note": "Inventory only; firmware ABI and per-GPU compatibility are not verified."}
 
 
-def rust_fallback_available():
+def rust_fallback_available(command="rustc"):
     try:
-        fallback = Path.home() / ".cargo/bin/rustc"
+        fallback = Path.home() / ".cargo/bin" / command
         return fallback.is_file() and os.access(fallback, os.X_OK)
     except (OSError, RuntimeError):
         return False
@@ -208,6 +214,7 @@ def collect(release, output, sys_root=Path("/sys"),
     # Match the project's build/inspection fallbacks without executing tools.
     fallback_tools = {
         "rustc": rust_fallback_available(),
+        "rustup": rust_fallback_available("rustup"),
         "modinfo": bool(shutil.which("modinfo", path="/usr/sbin:/sbin")),
     }
     rust_state = rust_override_state()
@@ -241,7 +248,10 @@ def collect(release, output, sys_root=Path("/sys"),
         elif rust_state == "unverified":
             warnings.append("Configured RUSTC override requires manual command validation")
     elif not (tools["rustc"] or fallback_tools["rustc"]):
-        missing.append("Required build/inspection command not found: rustc")
+        if tools["rustup"] or fallback_tools["rustup"]:
+            warnings.append("rustup found; selected Rust compiler is unverified without running rustup")
+        else:
+            missing.append("Required build/inspection command not found: rustc")
     if config.get("CONFIG_CC_IS_CLANG") == "y" and not tools["clang"]:
         warnings.append("Target kernel uses Clang; ensure LLVM toolchain or explicit compiler overrides")
     sb = secure_boot(sys_root)
