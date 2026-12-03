@@ -362,11 +362,16 @@ class KernelModuleGate(unittest.TestCase):
 
             # Exercise the real modules recipe without compiling or loading a module.
             (repo / "src/nvidia/Makefile").write_text("all:\n\t@:\n", encoding="utf-8")
+            object_path = case_object("no-endbr-entry")
+            # Keep the real checker and ELF parser in this integration test. The
+            # fixture intentionally lacks driver exports, so inspect its IBT
+            # verdict rather than requiring the whole module audit to pass.
             (repo / "tools/check_kernel_module.py").write_text(
-                "import os\n"
+                "import subprocess\n"
                 "from pathlib import Path\n"
-                "config = Path(os.environ['KERNEL_OUTPUT']) / '.config'\n"
-                "Path('kernel-open/audited.config').write_bytes(config.read_bytes())\n",
+                f"result = subprocess.run({[sys.executable, str(CHECKER), str(object_path), '--object-only']!r}, "
+                "capture_output=True, text=True)\n"
+                "Path('kernel-open/audited.json').write_text(result.stdout)\n",
                 encoding="utf-8",
             )
 
@@ -396,7 +401,13 @@ class KernelModuleGate(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     self.assertEqual((repo / "kernel-open/built-with.config").read_bytes(), config)
-                    self.assertEqual((repo / "kernel-open/audited.config").read_bytes(), config)
+                    report = json.loads((repo / "kernel-open/audited.json").read_text())
+                    ibt_expected = b"CONFIG_X86_KERNEL_IBT=y" in config
+                    self.assertEqual(report["ibt_gate_enforced"], ibt_expected)
+                    self.assertEqual(report["data_relocations_to_code"], 1)
+                    self.assertEqual(report["data_relocation_targets_without_endbr"], 1)
+                    self.assertEqual(report["checks"]["endbr64_at_data_relocation_targets"],
+                                     not ibt_expected)
 
     def test_default_validation_requires_the_module(self):
         # A run that is not object-only must fail on a missing module rather than report green with
