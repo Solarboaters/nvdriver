@@ -1,0 +1,12 @@
+test_absent_core_does_not_unbind_devices (test_uninstall_unbind_order.UninstallUnbindOrder.test_absent_core_does_not_unbind_devices) ... ok
+test_dangling_device_entry_is_not_unbound (test_uninstall_unbind_order.UninstallUnbindOrder.test_dangling_device_entry_is_not_unbound) ... ok
+test_every_bound_gpu_is_unbound_before_core_removal (test_uninstall_unbind_order.UninstallUnbindOrder.test_every_bound_gpu_is_unbound_before_core_removal) ... ok
+test_failed_removal_keeps_reference_count_diagnostic (test_uninstall_unbind_order.UninstallUnbindOrder.test_failed_removal_keeps_reference_count_diagnostic) ... ok
+test_failed_unbind_still_attempts_remaining_devices_and_removal (test_uninstall_unbind_order.UninstallUnbindOrder.test_failed_unbind_still_attempts_remaining_devices_and_removal) ... ok
+test_no_bound_gpu_still_removes_core (test_uninstall_unbind_order.UninstallUnbindOrder.test_no_bound_gpu_still_removes_core) ... ok
+test_unload_opt_out_does_not_unbind_or_remove_modules (test_uninstall_unbind_order.UninstallUnbindOrder.test_unload_opt_out_does_not_unbind_or_remove_modules) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.131s
+
+OK
