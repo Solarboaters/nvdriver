@@ -380,6 +380,31 @@ class KernelModuleGate(unittest.TestCase):
                     self.assertEqual(report["checks"]["no_naked_ret_under_rethunk"], hardened)
                     CASES_RUN.append(f"rethunk-{name}-{hardened}")
 
+    def test_forbidden_calls_alone_control_cli_verdict_and_exit_status(self):
+        # The existing fixtures deliberately omit protocol exports, so their
+        # overall gate is red even for an allowed call. Supply those exports to
+        # prove this new check alone turns a green object into a CLI failure.
+        exports = (FIXTURES / "defined-exports.s").read_text().replace("\tret", "\tint3")
+        env = dict(os.environ, NV_RS_KERNEL_IBT="1", NV_RS_KERNEL_RETHUNK="0",
+                   NV_RS_KERNEL_RETPOLINE="0", NV_RS_KERNEL_SLS="0")
+        OUT.mkdir(parents=True, exist_ok=True)
+        for name in (None, "strlen", "memcpy", "memset", "memmove"):
+            with self.subTest(call=name):
+                source = exports
+                if name:
+                    source += f"\n.globl caller\n.type caller, @function\ncaller:\n endbr64\n call {name}\n int3\n"
+                path = OUT / f"complete-exports-{name or 'no-call'}.o"
+                subprocess.run(["as", "-o", str(path)], input=source, text=True, check=True)
+                result = subprocess.run([sys.executable, str(CHECKER), str(path), "--object-only"],
+                                        capture_output=True, text=True, env=env)
+                report = json.loads(result.stdout)
+                refused = name in ("memcpy", "memset", "memmove")
+                failed = [key for key, passed in report["checks"].items() if not passed]
+                self.assertEqual(failed, ["no_Rust_object_calls_to_memcpy_memset_memmove"] if refused else [])
+                self.assertEqual(report["passed"], not refused)
+                self.assertEqual(result.returncode, int(refused), result.stderr)
+                CASES_RUN.append(f"rust-call-cli-{name or 'none'}")
+
     def test_rust_object_calls_to_memcpy_memset_memmove_are_refused(self):
         # CLAUDE.md and AGENTS.md say the module check fails on these calls; it did not
         # look for them. prepare_kernel_archive.py drops the compiler_builtins copies, so a lowered copy or
