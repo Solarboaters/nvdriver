@@ -1,0 +1,18 @@
+[
+  {
+    "url": "https://deb.debian.org/debian/pool/main/l/linux/linux-headers-6.12.117+deb13-amd64_6.12.117-1_amd64.deb",
+    "sha256": "e6b8a30d6c834fad8e5bd83d7bbe319279ed45f01d663926f886e353e004871a"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/l/linux/linux-headers-6.12.117+deb13-cloud-amd64_6.12.117-1_amd64.deb",
+    "sha256": "3402da9b8fb0c2e1ff20d339ec74c88117ec1563409dde3ba57e14f2529eb9d8"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/l/linux/linux-headers-6.12.117+deb13-common_6.12.117-1_all.deb",
+    "sha256": "ac1203a8778a01e09c0ef94d87a3607672c0fc3d5369540c3f1580269b277611"
+  },
+  {
+    "url": "https://deb.debian.org/debian/pool/main/l/linux/linux-kbuild-6.12.117+deb13_6.12.117-1_amd64.deb",
+    "sha256": "821ae105a5e2d04c68ddc1a446b8b3554cb4e4581bf009c4165f94612047e3eb"
+  }
+]

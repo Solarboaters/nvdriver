@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "${TASK}/repo/tests/kernel-module-gate/test_hwmon_config.py", line 94, in <module>
+    main()
+  File "${TASK}/repo/tests/kernel-module-gate/test_hwmon_config.py", line 87, in main
+    results = [check_adapter(headers, state, args.cc, args.nm)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "${TASK}/repo/tests/kernel-module-gate/test_hwmon_config.py", line 73, in check_adapter
+    raise AssertionError(f"CONFIG_HWMON={state}: hwmon imports {sorted(imports)}, "
+AssertionError: CONFIG_HWMON=n: hwmon imports ['hwmon_device_register_with_info', 'hwmon_device_unregister'], expected []

@@ -1,0 +1,53 @@
+{
+  "disabled": {
+    "exit": 0,
+    "seconds": 19.9,
+    "command": [
+      "make",
+      "-j4",
+      "modules",
+      "KERNEL_OUTPUT=${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-cloud-amd64",
+      "RUSTC=${RUST_TOOLCHAIN}/bin/rustc",
+      "CC=${TASK}/compiler/usr/bin/x86_64-linux-gnu-gcc-14",
+      "PAHOLE=${TASK}/compiler/usr/bin/pahole"
+    ],
+    "depends": "",
+    "hwmon_imports": []
+  },
+  "builtin": {
+    "exit": 0,
+    "seconds": 52.2,
+    "command": [
+      "make",
+      "-j4",
+      "modules",
+      "KERNEL_OUTPUT=${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-amd64",
+      "RUSTC=${RUST_TOOLCHAIN}/bin/rustc",
+      "CC=${TASK}/compiler/usr/bin/x86_64-linux-gnu-gcc-14",
+      "PAHOLE=${TASK}/compiler/usr/bin/pahole"
+    ],
+    "depends": "",
+    "hwmon_imports": [
+      "U hwmon_device_register_with_info",
+      "U hwmon_device_unregister"
+    ]
+  },
+  "modular": {
+    "exit": 0,
+    "seconds": 56.1,
+    "command": [
+      "make",
+      "-j4",
+      "modules",
+      "KERNEL_OUTPUT=${TASK}/alpine/usr/src/linux-headers-6.12.120-0-virt",
+      "RUSTC=${RUST_TOOLCHAIN}/bin/rustc",
+      "CC=${TASK}/alpine/usr/bin/gcc",
+      "PAHOLE=${TASK}/compiler/usr/bin/pahole"
+    ],
+    "depends": "firmware_class,hwmon",
+    "hwmon_imports": [
+      "U hwmon_device_register_with_info",
+      "U hwmon_device_unregister"
+    ]
+  }
+}

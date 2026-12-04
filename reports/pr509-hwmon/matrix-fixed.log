@@ -1,0 +1,74 @@
+[
+  {
+    "state": "n",
+    "headers": "${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-cloud-amd64",
+    "command": [
+      "make",
+      "-C",
+      "${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-cloud-amd64",
+      "M=/tmp/nvdriver-hwmon-iz7yo7bm",
+      "CC=${TASK}/alpine/usr/bin/gcc",
+      "hwmon_adapter.o"
+    ],
+    "hwmon_imports": [],
+    "entry_points": [
+      "nv_rs_hwmon_mark_polled",
+      "nv_rs_hwmon_register",
+      "nv_rs_hwmon_set_limits",
+      "nv_rs_hwmon_unregister",
+      "nv_rs_hwmon_update",
+      "nv_rs_hwmon_update_sample"
+    ],
+    "build_log": "make: Entering directory '${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-cloud-amd64'\n  CC [M]  /tmp/nvdriver-hwmon-iz7yo7bm/hwmon_adapter.o\nmake: Leaving directory '${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-cloud-amd64'\n"
+  },
+  {
+    "state": "y",
+    "headers": "${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-amd64",
+    "command": [
+      "make",
+      "-C",
+      "${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-amd64",
+      "M=/tmp/nvdriver-hwmon-jlz3ow4a",
+      "CC=${TASK}/alpine/usr/bin/gcc",
+      "hwmon_adapter.o"
+    ],
+    "hwmon_imports": [
+      "hwmon_device_register_with_info",
+      "hwmon_device_unregister"
+    ],
+    "entry_points": [
+      "nv_rs_hwmon_mark_polled",
+      "nv_rs_hwmon_register",
+      "nv_rs_hwmon_set_limits",
+      "nv_rs_hwmon_unregister",
+      "nv_rs_hwmon_update",
+      "nv_rs_hwmon_update_sample"
+    ],
+    "build_log": "make: Entering directory '${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-amd64'\n  CC [M]  /tmp/nvdriver-hwmon-jlz3ow4a/hwmon_adapter.o\nmake: Leaving directory '${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-amd64'\n"
+  },
+  {
+    "state": "m",
+    "headers": "${TASK}/alpine/usr/src/linux-headers-6.12.120-0-virt",
+    "command": [
+      "make",
+      "-C",
+      "${TASK}/alpine/usr/src/linux-headers-6.12.120-0-virt",
+      "M=/tmp/nvdriver-hwmon-v9x2tbx7",
+      "CC=${TASK}/alpine/usr/bin/gcc",
+      "hwmon_adapter.o"
+    ],
+    "hwmon_imports": [
+      "hwmon_device_register_with_info",
+      "hwmon_device_unregister"
+    ],
+    "entry_points": [
+      "nv_rs_hwmon_mark_polled",
+      "nv_rs_hwmon_register",
+      "nv_rs_hwmon_set_limits",
+      "nv_rs_hwmon_unregister",
+      "nv_rs_hwmon_update",
+      "nv_rs_hwmon_update_sample"
+    ],
+    "build_log": "make: Entering directory '${TASK}/alpine/usr/src/linux-headers-6.12.120-0-virt'\n  CC [M]  /tmp/nvdriver-hwmon-v9x2tbx7/hwmon_adapter.o\nmake: Leaving directory '${TASK}/alpine/usr/src/linux-headers-6.12.120-0-virt'\n"
+  }
+]

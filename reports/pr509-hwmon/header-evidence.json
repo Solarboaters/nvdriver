@@ -1,0 +1,41 @@
+[
+  {
+    "state": "n",
+    "kernel": "linux-headers-6.12.117+deb13-cloud-amd64",
+    "hashes": {
+      ".config": "57918eb230e1994302bdf578db708d09e48aff0eb121f8ce8594ae034bcbf859",
+      "include/generated/autoconf.h": "1ba13692dc85331617ffa4559892652320c844e05a19eb1424bc400d4a9978d7",
+      "include/config/auto.conf": "3aedc60977513491812c4b7d5e62be070bcfa5783a34a56a25b73e6ddd6c8ecc",
+      "Module.symvers": "03a98319e302b9c4e1222522abdfecad272509eb1c54b7ee333a4612af462811"
+    },
+    "hwmon_symbols": []
+  },
+  {
+    "state": "y",
+    "kernel": "linux-headers-6.12.117+deb13-amd64",
+    "hashes": {
+      ".config": "d85ad9e7c539edb52f52ae8e7a672843965e201488b0a517f2d78159701b4b7f",
+      "include/generated/autoconf.h": "c699ac9e0bf411b50c383bfd3361d6428e1ecd4f658f5628fbe8c26bb9c45399",
+      "include/config/auto.conf": "0bb5be8748431d542e6149327dccbfc38e244d75e16eae92454d50f50ec8c5be",
+      "Module.symvers": "c303e9567edc01c2dc7916687df6976ee751e2b7ab0233fe0ee26e51510b8e89"
+    },
+    "hwmon_symbols": [
+      "0x387752a9\thwmon_device_register_with_info\tvmlinux\tEXPORT_SYMBOL_GPL\t",
+      "0x9c7d3631\thwmon_device_unregister\tvmlinux\tEXPORT_SYMBOL_GPL\t"
+    ]
+  },
+  {
+    "state": "m",
+    "kernel": "linux-headers-6.12.120-0-virt",
+    "hashes": {
+      ".config": "f5ef7370279a935921f62de1d1cc91ed12ed7773ef873ef89231349122ac102b",
+      "include/generated/autoconf.h": "d5aacc40cdd5522865c280e4c1a56fe865741f20ef3df70fc12f86c0834a185d",
+      "include/config/auto.conf": "62bd20f63eb074e747cfa7c413e8b57ca81f9d4855e5947053adcd0c5c5afd3f",
+      "Module.symvers": "cd74f0a0ceb7bea67aed975e7f6168d0aab9bbd7edc144ae6bd0d6458e12296d"
+    },
+    "hwmon_symbols": [
+      "0xc11555ce\thwmon_device_register_with_info\tdrivers/hwmon/hwmon\tEXPORT_SYMBOL_GPL\t",
+      "0xfc30fb9d\thwmon_device_unregister\tdrivers/hwmon/hwmon\tEXPORT_SYMBOL_GPL\t"
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+make: Entering directory '${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-cloud-amd64'
+  CC [M]  ${TASK}/repo/kernel-open/nvidia/hwmon_adapter.o
+  LD [M]  ${TASK}/repo/kernel-open/nvidia_rs.o
+  MODPOST ${TASK}/repo/kernel-open/Module.symvers
+ERROR: modpost: "hwmon_device_register_with_info" [${TASK}/repo/kernel-open/nvidia_rs.ko] undefined!
+ERROR: modpost: "hwmon_device_unregister" [${TASK}/repo/kernel-open/nvidia_rs.ko] undefined!
+make[2]: *** [${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-common/scripts/Makefile.modpost:145: ${TASK}/repo/kernel-open/Module.symvers] Error 1
+make[1]: *** [${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-common/Makefile:1960: modpost] Error 2
+make: *** [${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-common/Makefile:236: __sub-make] Error 2
+make: Leaving directory '${TASK}/headers/usr/src/linux-headers-6.12.117+deb13-cloud-amd64'

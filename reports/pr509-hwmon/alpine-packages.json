@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libcrypto3-3.5.10-r0.apk",
+    "sha256": "762d658b351f5854816a2586af41b0f260797359208c29bf211aabf592829ae9"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libelf-0.193-r0.apk",
+    "sha256": "b8df03bd86f172aa1741790592056e6d6588247ddf6473920fa32cd7cc681f6a"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libgcc-14.2.0-r6.apk",
+    "sha256": "04f3467bc967e705221a843fe4d3de5850db826e571686e0c0ed453d38cb5c59"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libstdc++-14.2.0-r6.apk",
+    "sha256": "939f7c99898f3e8154207a17f4acbe8bc40437e1bb1b43f5525620ca9e452a2e"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/linux-virt-dev-6.12.120-r0.apk",
+    "sha256": "c903fa1a2ce26fff2a97293f31c8eb90e410ad9861d2e49d3aea7ea7614e0090"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/musl-1.2.5-r13.apk",
+    "sha256": "359890bc7c4dc5fee7a85192de60a471c987e4664767288578beca60a44db2c8"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/zlib-1.4-r0.apk",
+    "sha256": "a271d6491037f7037010ac98b40f7d2b81c733f425b20294ee771b6ed7571038"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/zstd-libs-1.6.0-r1.apk",
+    "sha256": "104620bbdad7095d3849b79c6b3acdff656c4699b83a6fba79adbe26e1cc65b6"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/binutils-2.44-r3.apk",
+    "sha256": "d12005fc43aa4e818ce240dcdd5ae90a42a5a4b3ea6937800c7b0a5b877190aa"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/gcc-14.2.0-r6.apk",
+    "sha256": "4fd10bd05784f596e5ff0adc724a94b71380fac0ac276bd257dd861e8b5822e6"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/gmp-6.3.0-r3.apk",
+    "sha256": "d3f987ae3836ac7774324bff443dd49d03b846209660729d0c30dfff5546e138"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/isl26-0.26-r1.apk",
+    "sha256": "ecd11e4446097ff62b49e6ab8f552b438a304634a8f8e2db713fcbbe62f04c61"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/mpc1-1.3.1-r1.apk",
+    "sha256": "bfc0d8bd7e3b8de2fdfcf4977437281e58147cc568194cb82ba887bd190376e6"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/mpfr4-4.2.1_p1-r0.apk",
+    "sha256": "33f2f274333164dfc25a0002ca58bb99f6d26843d5486c03e3fa207e5432ac59"
+  },
+  {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/jansson-2.14.1-r0.apk",
+    "sha256": "7fde81421482507163410715a7ef7d7df6a091870edab855c24e8f6fc84e3e2d"
+  }
+]
