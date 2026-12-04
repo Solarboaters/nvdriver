@@ -1,0 +1,2 @@
+test: <checkout>/tests/irq-mock/irq_mock.h:42: module_put: Assertion `module_refs>=0' failed.
+Aborted (core dumped)

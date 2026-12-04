@@ -1,0 +1,2 @@
+test: <checkout>/tests/irq-mock/test.c:103: main: Assertion `!nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq)' failed.
+Aborted (core dumped)

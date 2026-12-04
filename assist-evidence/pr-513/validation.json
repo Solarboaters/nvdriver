@@ -1,0 +1,41 @@
+{
+  "upstream_pr": "https://github.com/nvdriver/nvdriver/pull/513",
+  "upstream_head": "3c7bcf88b85a477a3981b04438a8abecf6b2146d",
+  "upstream_base": "e51e0ac86e30fc6e505c94d7a06e5f09abe620f1",
+  "change_commit": "d7267b6c8a6f669607347f6b280919597eadf6ba",
+  "command": [
+    "sh",
+    "tools/check_irq_mock.sh"
+  ],
+  "exit_code": 0,
+  "extra_checks": [
+    {
+      "command": [
+        "cc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-Itests/irq-mock",
+        "tests/irq-mock/test.c",
+        "-o",
+        "target/irq-mock/test-sanitized"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "target/irq-mock/test-sanitized"
+      ],
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1"
+      },
+      "exit_code": 0
+    }
+  ],
+  "environment": "Linux x86_64; Python 3.12.3; GCC 13.3.0; bubblewrap 0.9.0",
+  "hardware_exercised": false
+}

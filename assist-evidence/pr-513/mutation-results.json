@@ -1,0 +1,14 @@
+{
+  "always-pin-runtime": {
+    "exit_code": 134,
+    "assertion_detected": true
+  },
+  "release-unowned-reference-on-failure": {
+    "exit_code": 134,
+    "assertion_detected": true
+  },
+  "close-uses-current-thread": {
+    "exit_code": 134,
+    "assertion_detected": true
+  }
+}
