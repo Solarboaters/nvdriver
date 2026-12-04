@@ -1,0 +1,21 @@
+{
+  "upstream_pr": "https://github.com/nvdriver/nvdriver/pull/508",
+  "upstream_head": "069ce165b4f6d82fafaff0a70976ff3c73225a6e",
+  "upstream_base": "e51e0ac86e30fc6e505c94d7a06e5f09abe620f1",
+  "change_commit": "536030c9546617119888022aa79ea10e88248a0e",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/offline",
+    "-p",
+    "test_bringup_stage3b_shell.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "extra_checks": [],
+  "environment": "Linux x86_64; Python 3.12.3; GCC 13.3.0; bubblewrap 0.9.0",
+  "hardware_exercised": false
+}

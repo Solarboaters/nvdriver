@@ -1,0 +1,10 @@
+test_failed_insmod_is_a_stop_signal (test_bringup_stage3b_shell.Stage3bShell.test_failed_insmod_is_a_stop_signal) ... ok
+test_failed_unbind_is_a_stop_signal (test_bringup_stage3b_shell.Stage3bShell.test_failed_unbind_is_a_stop_signal) ... ok
+test_missing_control_node_is_a_stop_signal (test_bringup_stage3b_shell.Stage3bShell.test_missing_control_node_is_a_stop_signal) ... ok
+test_missing_uvm_node_is_a_stop_signal (test_bringup_stage3b_shell.Stage3bShell.test_missing_uvm_node_is_a_stop_signal) ... ok
+test_successful_block_reaches_unload (test_bringup_stage3b_shell.Stage3bShell.test_successful_block_reaches_unload) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.042s
+
+OK
