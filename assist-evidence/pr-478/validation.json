@@ -1,0 +1,21 @@
+{
+  "upstream_pr": "https://github.com/nvdriver/nvdriver/pull/478",
+  "upstream_head": "525bf11792295403748d9947788b7530c82d09d6",
+  "upstream_base": "ca3d44e31bf4bdf89fedab496d207270008030be",
+  "change_commit": "6597b04266e9fbb9fedfc3a6d6f3ab6bc9d69f7c",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/kernel-module-gate",
+    "-p",
+    "test_gate_cases.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "extra_checks": [],
+  "environment": "Linux x86_64; Python 3.12.3; GCC 13.3.0; bubblewrap 0.9.0",
+  "hardware_exercised": false
+}

@@ -1,0 +1,19 @@
+test_call_padding_section_relative_entries_and_metadata (test_gate_cases.KernelModuleGate.test_call_padding_section_relative_entries_and_metadata) ... ok
+test_cases_that_do_not_depend_on_name_printing (test_gate_cases.KernelModuleGate.test_cases_that_do_not_depend_on_name_printing) ... ok
+test_default_validation_requires_the_module (test_gate_cases.KernelModuleGate.test_default_validation_requires_the_module) ... ok
+test_entry_evidence_survives_failed_attribution (test_gate_cases.KernelModuleGate.test_entry_evidence_survives_failed_attribution) ... ok
+test_extended_section_numbering_is_read_from_the_escape_fields (test_gate_cases.KernelModuleGate.test_extended_section_numbering_is_read_from_the_escape_fields) ... ok
+test_forbidden_calls_alone_control_cli_verdict_and_exit_status (test_gate_cases.KernelModuleGate.test_forbidden_calls_alone_control_cli_verdict_and_exit_status) ... ok
+test_green_without_ibt_enforcement_means_the_rule_was_skipped (test_gate_cases.KernelModuleGate.test_green_without_ibt_enforcement_means_the_rule_was_skipped) ... ok
+test_localized_binutils_preserve_gate_results (test_gate_cases.KernelModuleGate.test_localized_binutils_preserve_gate_results) ... ok
+test_modinfo_outside_user_path (test_gate_cases.KernelModuleGate.test_modinfo_outside_user_path) ... ok
+test_reserved_st_shndx_values_are_special_not_section_references (test_gate_cases.KernelModuleGate.test_reserved_st_shndx_values_are_special_not_section_references) ... ok
+test_rethunk_and_sls_static_mitigation_gates (test_gate_cases.KernelModuleGate.test_rethunk_and_sls_static_mitigation_gates) ... ok
+test_rethunk_checks_compiler_builtin_names (test_gate_cases.KernelModuleGate.test_rethunk_checks_compiler_builtin_names) ... ok
+test_rust_object_calls_to_memcpy_memset_memmove_are_refused (test_gate_cases.KernelModuleGate.test_rust_object_calls_to_memcpy_memset_memmove_are_refused) ... ok
+test_shared_prefix_case_follows_the_printing_objdump_showed (test_gate_cases.KernelModuleGate.test_shared_prefix_case_follows_the_printing_objdump_showed) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.587s
+
+OK
