@@ -223,6 +223,7 @@ in the same shell that runs checks 2-3 — a `sudo sh -c 'exec 9<…'` child wou
 close it, parking the engines before anything is measured.
 
 ```bash
+set -euo pipefail
 BDF=0000:01:00.0
 
 insmod kernel-open/nvidia_rs.ko \
