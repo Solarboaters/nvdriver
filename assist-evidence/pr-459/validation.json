@@ -1,0 +1,37 @@
+{
+  "upstream_pr": "https://github.com/nvdriver/nvdriver/pull/459",
+  "upstream_head": "38dd7413e51f97dc94dd9b16b83dd394739b1e9c",
+  "upstream_base": "ca3d44e31bf4bdf89fedab496d207270008030be",
+  "change_commit": "d1931b9be6a50841cd4ac92f601b1c5ae4164f12",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_audit_bad_patterns.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "extra_checks": [
+    {
+      "command": [
+        "python3",
+        "-O",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_audit_bad_patterns.py",
+        "-v"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "environment": "Linux x86_64; Python 3.12.3; GCC 13.3.0; bubblewrap 0.9.0",
+  "hardware_exercised": false
+}
