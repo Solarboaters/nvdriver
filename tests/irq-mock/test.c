@@ -11,7 +11,7 @@ static int unmask(void*x){struct ctx*c=x;c->unmasks++;assert(requested_handlers>
 static unsigned int top(void*x,unsigned int i){struct ctx*c=x;(void)i;c->tops++;return c->top_result;}
 static void thread(void*x,unsigned int i){struct ctx*c=x;(void)i;c->threads++;}
 static const struct nv_rs_irq_ops ops={mask,unmask,top,thread};
-static void reset(void){assert(module_refs==0&&allocated_vectors==0&&requested_handlers==0);memset(handlers,0,sizeof(handlers));syncs=enables=disables=0;attempt_count=rejected_modes=0;fail_alloc=0;fail_request=-1;vector_result=2;choose_mode=PCI_IRQ_MSIX;module_available=1;}
+static void reset(void){assert(module_refs==0&&allocated_vectors==0&&requested_handlers==0);memset(handlers,0,sizeof(handlers));syncs=enables=disables=0;attempt_count=rejected_modes=0;fail_alloc=0;fail_request=-1;vector_result=2;choose_mode=PCI_IRQ_MSIX;module_available=1;runtime_kthread=fail_kzalloc=false;}
 int main(void){unsigned tests=0;struct nv_rs_pci pci={.refs=1};struct ctx c={.top_result=NV_RS_IRQ_WAKE_THREAD};struct nv_rs_irq*irq=NULL;
  reset();assert(!nv_rs_irq_prepare(&pci,7,4,&ops,&c,&irq));assert(c.masks==1&&pci.refs==2&&module_refs==1);assert(nv_rs_irq_vectors(irq)==2&&nv_rs_irq_mode(irq)==1);assert(handlers[0].top(100,handlers[0].cookie)==IRQ_NONE&&c.tops==0);assert(!nv_rs_irq_arm(irq)&&enables==2);assert(handlers[0].top(100,handlers[0].cookie)==IRQ_WAKE_THREAD);assert(handlers[0].thread(100,handlers[0].cookie)==IRQ_HANDLED&&c.threads==1);assert(nv_rs_irq_arm(irq)==-EBUSY);assert(!nv_rs_irq_close(irq)&&pci.refs==1&&disables==2);tests++;
  reset();fail_alloc=1;assert(nv_rs_irq_prepare(&pci,7,4,&ops,&c,&irq)==-ENOSPC&&!irq&&pci.refs==1);tests++;
@@ -95,5 +95,62 @@ int main(void){unsigned tests=0;struct nv_rs_pci pci={.refs=1};struct ctx c={.to
  tests++;
 
  reset();
- return tests == 20 ? 0 : 1;
+ /* Runtime IRQ owners must not self-pin the module, even if ordinary
+  * module acquisition would fail. Closing in another context must use the
+  * ownership captured at prepare time, not the closing thread's identity. */
+ runtime_kthread = true;
+ module_available = 0;
+ assert(!nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq));
+ assert(module_refs == 0 && pci.refs == 2);
+ assert(!nv_rs_irq_arm(irq));
+ runtime_kthread = false;
+ assert(!nv_rs_irq_close(irq));
+ assert(module_refs == 0 && pci.refs == 1);
+ tests++;
+
+ reset();
+ assert(!nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq));
+ assert(module_refs == 1);
+ runtime_kthread = true;
+ assert(!nv_rs_irq_close(irq));
+ assert(module_refs == 0 && pci.refs == 1);
+ tests++;
+
+ /* Every prepare failure must unwind the PCI reference without releasing
+  * a module reference the runtime context never acquired. */
+ reset(); runtime_kthread = true; fail_kzalloc = true;
+ assert(nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq) == -ENOMEM);
+ assert(!irq && module_refs == 0 && pci.refs == 1);
+ tests++;
+
+ reset(); runtime_kthread = true; fail_alloc = 1;
+ assert(nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq) == -ENOSPC);
+ assert(!irq && module_refs == 0 && pci.refs == 1);
+ tests++;
+
+ reset(); runtime_kthread = true; fail_request = 1;
+ assert(nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq) == -EBUSY);
+ assert(!irq && module_refs == 0 && pci.refs == 1);
+ assert(requested_handlers == 0 && allocated_vectors == 0);
+ tests++;
+
+ reset(); runtime_kthread = true; c.mask_error = -EIO;
+ assert(nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq) == -EIO);
+ assert(!irq && module_refs == 0 && pci.refs == 1);
+ c.mask_error = 0;
+ tests++;
+
+ reset(); runtime_kthread = true;
+ assert(!nv_rs_irq_prepare(&pci, 7, 4, &ops, &c, &irq));
+ assert(!nv_rs_irq_arm(irq));
+ c.mask_error = -EIO;
+ assert(nv_rs_irq_close(irq) == -EIO);
+ assert(module_refs == 0 && pci.refs == 2 && requested_handlers == 2);
+ c.mask_error = 0; runtime_kthread = false;
+ assert(!nv_rs_irq_close(irq));
+ assert(module_refs == 0 && pci.refs == 1);
+ tests++;
+
+ reset();
+ return tests == 27 ? 0 : 1;
 }
