@@ -1,0 +1,11 @@
+test_complete_firmware_is_staged_before_service_boundary (test_install_ad102_order.InstallerAdaOrderTests.test_complete_firmware_is_staged_before_service_boundary) ... ok
+test_extraction_opt_out_reaches_boundary_without_staging (test_install_ad102_order.InstallerAdaOrderTests.test_extraction_opt_out_reaches_boundary_without_staging) ... ok
+test_failed_build_never_stages_or_reaches_service_boundary (test_install_ad102_order.InstallerAdaOrderTests.test_failed_build_never_stages_or_reaches_service_boundary) ... ok
+test_missing_firmware_aborts_before_any_service_operation (test_install_ad102_order.InstallerAdaOrderTests.test_missing_firmware_aborts_before_any_service_operation) ... ok
+test_stripped_object_aborts_before_any_service_operation (test_install_ad102_order.InstallerAdaOrderTests.test_stripped_object_aborts_before_any_service_operation) ... ok
+test_unselected_gpu_reaches_boundary_without_staging (test_install_ad102_order.InstallerAdaOrderTests.test_unselected_gpu_reaches_boundary_without_staging) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.205s
+
+OK

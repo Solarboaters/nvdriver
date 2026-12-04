@@ -1,0 +1,10 @@
+test_alternate_packaged_firmware_needs_no_object (test_stage_ad102.StageAdaTests.test_alternate_packaged_firmware_needs_no_object) ... ok
+test_missing_and_stripped_object (test_stage_ad102.StageAdaTests.test_missing_and_stripped_object) ... ok
+test_root_install_parses_as_unprivileged_user (test_stage_ad102.StageAdaTests.test_root_install_parses_as_unprivileged_user) ... skipped 'requires a root-run installer fixture'
+test_stage_and_preserve_packaged_files (test_stage_ad102.StageAdaTests.test_stage_and_preserve_packaged_files) ... ok
+test_unselected_ada_and_non_gpu_function (test_stage_ad102.StageAdaTests.test_unselected_ada_and_non_gpu_function) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.244s
+
+OK (skipped=1)

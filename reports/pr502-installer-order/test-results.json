@@ -1,0 +1,8 @@
+{
+  "parent": 1,
+  "late-staging": 1,
+  "ignored-staging-error": 1,
+  "final-installer-order": 0,
+  "existing-stage": 0,
+  "existing-extractor": 0
+}

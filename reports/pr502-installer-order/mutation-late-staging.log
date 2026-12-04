@@ -1,0 +1,42 @@
+test_complete_firmware_is_staged_before_service_boundary (test_install_ad102_order.InstallerAdaOrderTests.test_complete_firmware_is_staged_before_service_boundary) ... ERROR
+test_extraction_opt_out_reaches_boundary_without_staging (test_install_ad102_order.InstallerAdaOrderTests.test_extraction_opt_out_reaches_boundary_without_staging) ... ok
+test_failed_build_never_stages_or_reaches_service_boundary (test_install_ad102_order.InstallerAdaOrderTests.test_failed_build_never_stages_or_reaches_service_boundary) ... ok
+test_missing_firmware_aborts_before_any_service_operation (test_install_ad102_order.InstallerAdaOrderTests.test_missing_firmware_aborts_before_any_service_operation) ... FAIL
+test_stripped_object_aborts_before_any_service_operation (test_install_ad102_order.InstallerAdaOrderTests.test_stripped_object_aborts_before_any_service_operation) ... FAIL
+test_unselected_gpu_reaches_boundary_without_staging (test_install_ad102_order.InstallerAdaOrderTests.test_unselected_gpu_reaches_boundary_without_staging) ... ok
+
+======================================================================
+ERROR: test_complete_firmware_is_staged_before_service_boundary (test_install_ad102_order.InstallerAdaOrderTests.test_complete_firmware_is_staged_before_service_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "${TASK}/repo/tests/offline/test_install_ad102_order.py", line 114, in test_complete_firmware_is_staged_before_service_boundary
+    self.assertEqual(sorted(p.name for p in self.dest.iterdir()),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "${TASK}/repo/tests/offline/test_install_ad102_order.py", line 114, in <genexpr>
+    self.assertEqual(sorted(p.name for p in self.dest.iterdir()),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1058, in iterdir
+    for name in os.listdir(self):
+                ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/nvdriver-install-order-pfyh6yq1/firmware/nvidia/ad102/gsp'
+
+======================================================================
+FAIL: test_missing_firmware_aborts_before_any_service_operation (test_install_ad102_order.InstallerAdaOrderTests.test_missing_firmware_aborts_before_any_service_operation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "${TASK}/repo/tests/offline/test_install_ad102_order.py", line 91, in test_missing_firmware_aborts_before_any_service_operation
+    self.assertEqual(result.returncode, 1, result.stderr)
+AssertionError: 77 != 1 :
+
+======================================================================
+FAIL: test_stripped_object_aborts_before_any_service_operation (test_install_ad102_order.InstallerAdaOrderTests.test_stripped_object_aborts_before_any_service_operation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "${TASK}/repo/tests/offline/test_install_ad102_order.py", line 99, in test_stripped_object_aborts_before_any_service_operation
+    self.assertEqual(result.returncode, 1, result.stderr)
+AssertionError: 77 != 1 :
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.110s
+
+FAILED (failures=2, errors=1)

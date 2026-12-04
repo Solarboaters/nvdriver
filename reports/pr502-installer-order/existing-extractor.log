@@ -1,0 +1,12 @@
+test_extended_section_numbering_xindex (test_extract_gsp_boot_ucode.ExtractGspBootUcodeTests.test_extended_section_numbering_xindex) ... ok
+test_extract_ad102_and_ga102_all (test_extract_gsp_boot_ucode.ExtractGspBootUcodeTests.test_extract_ad102_and_ga102_all) ... ok
+test_failed_write_and_replace_preserve_existing_firmware_and_clean_tempfiles (test_extract_gsp_boot_ucode.ExtractGspBootUcodeTests.test_failed_write_and_replace_preserve_existing_firmware_and_clean_tempfiles) ... ok
+test_gb202_writes_bootloader_and_fmc_container (test_extract_gsp_boot_ucode.ExtractGspBootUcodeTests.test_gb202_writes_bootloader_and_fmc_container) ... ok
+test_proprietary_object_without_kgsp_symbols_reports_clear_hint (test_extract_gsp_boot_ucode.ExtractGspBootUcodeTests.test_proprietary_object_without_kgsp_symbols_reports_clear_hint) ... ok
+test_rejects_symbol_exceeding_rodata_bounds (test_extract_gsp_boot_ucode.ExtractGspBootUcodeTests.test_rejects_symbol_exceeding_rodata_bounds) ... ok
+test_rejects_zero_hs_sig_count (test_extract_gsp_boot_ucode.ExtractGspBootUcodeTests.test_rejects_zero_hs_sig_count) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.010s
+
+OK
