@@ -16,6 +16,34 @@ extern int nv_rs_rm_preflight(void*,void*,uint32_t,uint8_t*,size_t);
 extern int nv_rs_nested_plan(uint32_t,const uint8_t*,size_t,uint64_t*,size_t*);
 extern int nv_rs_rm_ioctl(void*,void*,uint32_t,uint8_t*,size_t,uint8_t*,size_t);
 extern int nv_rs_ioctl(void *,void *,uint32_t,uint8_t *,size_t);
+/* Exercise the actual stateless FFI entry point without a kernel or GPU. */
+extern int nv_rs_rmapi_prepare_alloc(bool, const uint8_t *, size_t, uint64_t *, size_t *);
+static void prepare_alloc_ffi_checks(void) {
+    uint8_t top[16385] = {0};
+    uint64_t address = 0xfeedface, pointer = UINT64_C(0x123456789abcdef0);
+    size_t length = 123;
+    uint32_t cls = 0xc36f; /* required 368-byte allocation parameters */
+    memcpy(top + 12, &cls, sizeof(cls));
+    memcpy(top + 16, &pointer, sizeof(pointer));
+    assert(nv_rs_rmapi_prepare_alloc(true, top, 48, &address, &length) == 0);
+    assert(address == pointer && length == 368);
+    assert(nv_rs_rmapi_prepare_alloc(false, top, 48, &address, &length) == 0);
+    assert(address == 0 && length == 0);
+    assert(nv_rs_rmapi_prepare_alloc(true, NULL, 0, &address, &length) == 0);
+    assert(address == 0 && length == 0);
+    assert(nv_rs_rmapi_prepare_alloc(true, top, 16384, &address, &length) == 0);
+    assert(address == 0 && length == 0);
+    address = 0xfeedface; length = 123;
+    assert(nv_rs_rmapi_prepare_alloc(true, NULL, 48, &address, &length) == -22);
+    assert(address == 0xfeedface && length == 123);
+    assert(nv_rs_rmapi_prepare_alloc(true, top, sizeof(top), &address, &length) == -22);
+    assert(address == 0xfeedface && length == 123);
+    assert(nv_rs_rmapi_prepare_alloc(true, top, 48, NULL, &length) == -22);
+    assert(length == 123);
+    assert(nv_rs_rmapi_prepare_alloc(true, top, 48, &address, NULL) == -22);
+    assert(address == 0xfeedface);
+    printf("stateless allocation FFI boundary checks passed\n");
+}
 struct region {void *pointer;size_t length;bool read,write;};
 static struct region regions[3];static unsigned reads,writes;
 static int user_copy(void *kernel,uint64_t pointer,size_t length,bool output){
@@ -51,6 +79,7 @@ static unsigned ioc(unsigned nr,size_t size){return _IOC(_IOC_READ|_IOC_WRITE,'F
 static void direct(void*p,size_t length){regions[0]=(struct region){p,length,true,true};regions[1]=(struct region){0};regions[2]=(struct region){0};reads=writes=0;}
 static uint32_t get32(uint8_t*p){uint32_t value;memcpy(&value,p,4);return value;}
 int main(void){
+    prepare_alloc_ffi_checks();
     unsigned fixtures=0;void*d=calloc(1,nv_rs_device_size());void*f=calloc(1,nv_rs_file_size());void*g=calloc(1,nv_rs_file_size());assert(d&&f&&g);assert(!nv_rs_device_init(d));assert(!nv_rs_file_open(d,f));assert(!nv_rs_file_open(d,g));
     struct version version={.cmd='2'};memset(version.text,0x5a,64);direct(&version,sizeof(version));assert(!call(d,f,ioc(210,72),&version));assert(version.reply==1&&!strcmp(version.text,"580.178.04")&&version.text[63]==0x5a);fixtures++;
     version.cmd=0;direct(&version,72);assert(!call(d,f,ioc(210,72),&version));fixtures++;

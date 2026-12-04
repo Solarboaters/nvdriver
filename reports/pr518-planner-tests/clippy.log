@@ -1,0 +1,3 @@
+    Checking nv-rs-abi v0.1.0 (${TASK}/repo/src/common/abi)
+    Checking nv-rs-core v0.1.0 (${TASK}/repo/src/nvidia)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.07s

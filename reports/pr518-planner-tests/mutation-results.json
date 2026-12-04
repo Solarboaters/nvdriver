@@ -1,0 +1,5 @@
+{
+  "ignore-device-node": 101,
+  "truncate-pointer": 101,
+  "ffi-limit": 134
+}

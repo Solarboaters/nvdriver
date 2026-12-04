@@ -1,0 +1,72 @@
+warning: enum `PmuWaitError` is never used
+    --> src/nvidia/kernel/adapter_start.rs:2942:17
+     |
+2942 | pub(crate) enum PmuWaitError {
+     |                 ^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wait_pmu_ready` is never used
+    --> src/nvidia/kernel/adapter_start.rs:2952:22
+     |
+2952 | pub(crate) unsafe fn wait_pmu_ready(
+     |                      ^^^^^^^^^^^^^^
+
+warning: function `pmu_timeout_data` is never used
+    --> src/nvidia/kernel/adapter_start.rs:2965:11
+     |
+2965 | unsafe fn pmu_timeout_data(
+     |           ^^^^^^^^^^^^^^^^
+
+warning: function `wait_pmu_startup` is never used
+    --> src/nvidia/kernel/adapter_start.rs:2985:22
+     |
+2985 | pub(crate) unsafe fn wait_pmu_startup<O: PmuStartupOwner + ?Sized>(
+     |                      ^^^^^^^^^^^^^^^^
+
+warning: function `submit_pmu_sync` is never used
+    --> src/nvidia/kernel/adapter_start.rs:3003:22
+     |
+3003 | pub(crate) unsafe fn submit_pmu_sync<O: PmuStartupOwner + ?Sized>(
+     |                      ^^^^^^^^^^^^^^^
+
+warning: function `nv_rs_clock_store_free` is never used
+    --> src/nvidia/kernel/adapter_start.rs:1719:12
+     |
+1719 |         fn nv_rs_clock_store_free(pointer: *mut core::ffi::c_void) -> i32;
+     |            ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `GSP_RM_VERSION` is never used
+   --> src/nvidia/kernel/ga10x_gsp.rs:125:7
+    |
+125 | const GSP_RM_VERSION: &str = "580.178.04";
+    |       ^^^^^^^^^^^^^^
+
+warning: function `nv_rs_force_pcie_gen` is never used
+  --> src/nvidia/kernel/ga10x_gsp.rs:69:8
+   |
+69 |     fn nv_rs_force_pcie_gen() -> u32;
+   |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `nv_rs_vram_limit_mb` is never used
+  --> src/nvidia/kernel/ga10x_gsp.rs:70:8
+   |
+70 |     fn nv_rs_vram_limit_mb() -> u32;
+   |        ^^^^^^^^^^^^^^^^^^^
+
+warning: function `pte_vid` is never used
+   --> src/nvidia/kernel/ga10x_mem.rs:120:21
+    |
+120 | pub(crate) const fn pte_vid(pa: u64) -> u64 {
+    |                     ^^^^^^^
+
+warning: function `device_of` is never used
+    --> src/nvidia/kernel/gsp_route.rs:4006:4
+     |
+4006 | fn device_of(client: u32, gpu: u32) -> Option<u32> {
+     |    ^^^^^^^^^
+
+warning: 11 warnings emitted
+
+stateless allocation FFI boundary checks passed
+{"host_ffi_fixtures_passed":66,"kernel_loaded":false}

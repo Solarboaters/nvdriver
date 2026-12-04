@@ -1,0 +1,10 @@
+   Compiling nv-rs-abi v0.1.0 (${TASK}/repo/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (${TASK}/repo/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.28s
+     Running tests/prepare_alloc_stateless.rs (target/debug/build/nv-rs-core/2867baeb06c7ace6/out/prepare_alloc_stateless-2867baeb06c7ace6)
+
+running 2 tests
+test allocation_envelope_boundaries_and_unknown_classes_preserve_rejection ... ok
+test all_resource_classes_preserve_copy_plans_on_both_nodes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

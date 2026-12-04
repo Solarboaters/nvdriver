@@ -1,0 +1,42 @@
+   Compiling nv-rs-core v0.1.0 (${TASK}/repo/src/nvidia)
+warning: unused variable: `control_node`
+   --> src/nvidia/src/rmapi/node.rs:548:36
+    |
+548 |     pub fn prepare_alloc_stateless(control_node: bool, top: &[u8]) -> (u64, usize) {
+    |                                    ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_control_node`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nv-rs-core` (lib) generated 1 warning (run `cargo fix --lib -p nv-rs-core` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.28s
+     Running tests/prepare_alloc_stateless.rs (target/debug/build/nv-rs-core/2867baeb06c7ace6/out/prepare_alloc_stateless-2867baeb06c7ace6)
+
+running 2 tests
+test all_resource_classes_preserve_copy_plans_on_both_nodes ... FAILED
+test allocation_envelope_boundaries_and_unknown_classes_preserve_rejection ... FAILED
+
+failures:
+
+---- all_resource_classes_preserve_copy_plans_on_both_nodes stdout ----
+
+thread 'all_resource_classes_preserve_copy_plans_on_both_nodes' (338) panicked at src/nvidia/tests/prepare_alloc_stateless.rs:22:5:
+assertion `left == right` failed: class=0x0, size=32, control_node=false
+  left: Copy { address: 0, len: 0 }
+ right: Copy { address: 1, len: 4 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- allocation_envelope_boundaries_and_unknown_classes_preserve_rejection stdout ----
+
+thread 'allocation_envelope_boundaries_and_unknown_classes_preserve_rejection' (339) panicked at src/nvidia/tests/prepare_alloc_stateless.rs:22:5:
+assertion `left == right` failed: class=0x0, size=32, control_node=false
+  left: Copy { address: 0, len: 0 }
+ right: Copy { address: 1311768467463790320, len: 4 }
+
+
+failures:
+    all_resource_classes_preserve_copy_plans_on_both_nodes
+    allocation_envelope_boundaries_and_unknown_classes_preserve_rejection
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nv-rs-core --test prepare_alloc_stateless`
