@@ -245,25 +245,32 @@ def lex_rust_lines(lines) -> tuple[list[str], list[str]]:
 
 
 def cfg_requires_test(predicate):
-    """Return true if the predicate is test or has a test-only conjunct."""
+    """Conservatively determine whether a cfg predicate requires test mode.
+
+    An all-group needs only one test-only conjunct; an any-group requires
+    every alternative to be test-only. any() is never enabled, while all()
+    imposes no restriction. Unsupported expressions remain production-visible.
+    """
     predicate = predicate.strip().rstrip(",").strip()
     if predicate == "test":
         return True
-    group = re.fullmatch(r"all\s*\((.*)\)", predicate, re.DOTALL)
+    group = re.fullmatch(r"(all|any)\s*\((.*)\)", predicate, re.DOTALL)
     if not group:
         return False
-    inner = group[1]
+    inner = group[2]
     depth = start = 0
+    parts = []
     for index, char in enumerate(inner):
         if char == "(":
             depth += 1
         elif char == ")":
             depth -= 1
         elif char == "," and depth == 0:
-            if cfg_requires_test(inner[start:index]):
-                return True
+            parts.append(inner[start:index])
             start = index + 1
-    return cfg_requires_test(inner[start:])
+    parts.append(inner[start:])
+    requirements = [cfg_requires_test(part) for part in parts if part.strip()]
+    return any(requirements) if group[1] == "all" else all(requirements)
 
 
 def test_attributes(structural):

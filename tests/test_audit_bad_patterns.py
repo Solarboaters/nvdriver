@@ -306,6 +306,40 @@ class AuditBadPatternsTests(unittest.TestCase):
             _, hits, _ = abp.scan(True, root=root, src_trees=(src,))
             self.assertEqual([h[2] for h in hits if h[0] == "B"], [2, 9, 3])
 
+    def test_nested_any_requires_test_only_if_all_alternatives_do(self):
+        cases = [
+            ("all(unix, any(test, all(debug_assertions, test)))", True),
+            ("any(test, all(unix, test),)", True),
+            ("any(all(unix, test), all(windows, test))", True),
+            ("any(test, debug_assertions)", False),
+            ("all(unix, any(test, debug_assertions))", False),
+            ("any(all(unix, test), all(windows, not(test)))", False),
+            ("all()", False),
+            ("any()", True),  # Never compiled, so cannot contribute production code.
+        ]
+        for predicate, test_only in cases:
+            with self.subTest(predicate=predicate):
+                lines = [f"#[cfg({predicate})]", 'fn gated() { panic!("gated"); }',
+                         'fn always() { panic!("production"); }']
+                for mask_fn in (abp.test_mask, reachability.test_mask):
+                    mask = mask_fn(lines)
+                    self.assertEqual(mask[:2], [test_only, test_only])
+                    self.assertFalse(mask[2])
+
+    def test_production_scan_omits_test_only_any_but_keeps_production_alternative(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "src/nvidia/src"
+            src.mkdir(parents=True)
+            (src / "lib.rs").write_text(
+                '#[cfg(all(unix, any(test, all(debug_assertions, test))))]\n'
+                'fn test_only() { panic!("test-only"); }\n'
+                '#[cfg(any(test, debug_assertions))]\n'
+                'fn production() { panic!("production"); }\n'
+            )
+            _, hits, _ = abp.scan(True, root=root, src_trees=(src,))
+            self.assertEqual([(section, line) for section, _, line, _, _ in hits], [("P", 4)])
+
     def test_cfg_test_in_multiline_all_and_any(self):
         lines = [
             "#[cfg(all(", "    unix,", "    all(debug_assertions, test),", "))]",
